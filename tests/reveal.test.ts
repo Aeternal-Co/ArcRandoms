@@ -3,6 +3,7 @@ import { CATALOG } from '../src/lib/catalog';
 import {
   CASE_HOLD_MS,
   CASE_SPIN_MS,
+  CASE_STAGGER_MS,
   CASE_WINNER_INDEX,
   createRevealStrip,
   getVisibleReveals,
@@ -21,6 +22,7 @@ describe('individual case reveals', () => {
     };
     const strip = createRevealStrip(selection, CATALOG);
     expect(CASE_SPIN_MS).toBe(3000);
+    expect(CASE_STAGGER_MS).toBe(300);
     expect(CASE_HOLD_MS).toBe(500);
     expect(CASE_WINNER_INDEX).toBeGreaterThanOrEqual(40);
     expect(strip.filter((card) => card.winner)).toHaveLength(1);
@@ -28,7 +30,7 @@ describe('individual case reveals', () => {
     expect(strip.length).toBeGreaterThan(CASE_WINNER_INDEX + 1);
     expect(strip.every((card) => selection.eligibleItemIds.includes(card.item!.id))).toBe(true);
   });
-  it('does not create wheels for default supplies or any weapon attachment', () => {
+  it('does not create wheels for default supplies, ammunition, or any weapon attachment', () => {
     const base: RevealSelection = {
       id: 'weapon',
       label: 'Weapon',
@@ -41,6 +43,9 @@ describe('individual case reveals', () => {
       { ...base, id: 'bandages', itemId: 'bandage', isDefault: true },
       { ...base, id: 'herbals', itemId: 'herbal-bandage', quantity: 4, isDefault: true },
       { ...base, id: 'mod', itemId: 'compensator-i', kind: 'attachment' as const },
+      { ...base, id: 'ammo', itemId: 'heavy-ammo', eligibleItemIds: ['heavy-ammo'] },
+      { ...base, id: 'optional-ammo', itemId: undefined, eligibleItemIds: ['light-ammo'] },
+      { ...base, id: 'legacy-attachment', itemId: 'compensator-i' },
       { ...base, id: 'grenade', itemId: 'shrapnel-grenade' },
     ];
     expect(

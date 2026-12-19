@@ -36,6 +36,15 @@ export const catalogItemSchema = z.object({
   updatedAt: z.string(),
 });
 const quantityCapsSchema = z.record(z.string(), z.number().int().positive().max(999));
+const quantityRangesSchema = z.record(
+  z.string(),
+  z
+    .object({
+      min: z.number().int().positive().max(999),
+      max: z.number().int().positive().max(999),
+    })
+    .refine((range) => range.max >= range.min),
+);
 const poolSchema = z
   .object({
     category: catalogItemSchema.shape.category,
@@ -43,6 +52,7 @@ const poolSchema = z
     min: z.number().int().positive(),
     max: z.number().int().positive(),
     quantityCaps: quantityCapsSchema.optional(),
+    quantityRanges: quantityRangesSchema.optional(),
     isDefault: z.boolean().optional(),
   })
   .refine((pool) => pool.max >= pool.min);
@@ -113,6 +123,7 @@ export function restoreKitDefinitions(
         const metadata = z
           .object({
             quantityCaps: quantityCapsSchema.optional(),
+            quantityRanges: quantityRangesSchema.optional(),
             isDefault: z.boolean().optional(),
           })
           .parse(pool.metadata ?? {});
@@ -122,6 +133,8 @@ export function restoreKitDefinitions(
           max: pool.maximum_quantity,
           itemIds: [],
           isDefault: metadata.isDefault ?? definition.pools[pool.pool_index]?.isDefault,
+          quantityRanges:
+            metadata.quantityRanges ?? definition.pools[pool.pool_index]?.quantityRanges,
           ...((metadata.quantityCaps ?? definition.pools[pool.pool_index]?.quantityCaps)
             ? {
                 quantityCaps:

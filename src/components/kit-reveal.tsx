@@ -9,6 +9,7 @@ import {
   CASE_CARD_WIDTH,
   CASE_HOLD_MS,
   CASE_SPIN_MS,
+  CASE_STAGGER_MS,
   CASE_WINNER_INDEX,
   createRevealStrip,
   getVisibleReveals,
@@ -18,7 +19,7 @@ import {
 export function KitReveal({ loadout, onComplete }: { loadout: Loadout; onComplete: () => void }) {
   const { items, tone } = useApp();
   const [catalog] = useState(items);
-  const [landed, setLanded] = useState(false);
+  const [landedCount, setLandedCount] = useState(0);
   const latest = useRef({ tone, onComplete });
   useEffect(() => {
     latest.current = { tone, onComplete };
@@ -36,15 +37,19 @@ export function KitReveal({ loadout, onComplete }: { loadout: Loadout; onComplet
       finish();
       return;
     }
-    let timer: ReturnType<typeof setTimeout>;
     media.addEventListener('change', finish);
-    timer = setTimeout(() => {
-      setLanded(true);
-      latest.current.tone();
-      timer = setTimeout(finish, CASE_HOLD_MS);
-    }, CASE_SPIN_MS);
+    const timers = Array.from({ length: total }, (_, index) =>
+      setTimeout(
+        () => {
+          setLandedCount(index + 1);
+          latest.current.tone();
+        },
+        CASE_SPIN_MS + index * CASE_STAGGER_MS,
+      ),
+    );
+    timers.push(setTimeout(finish, CASE_SPIN_MS + (total - 1) * CASE_STAGGER_MS + CASE_HOLD_MS));
     return () => {
-      clearTimeout(timer);
+      timers.forEach(clearTimeout);
       media.removeEventListener('change', finish);
     };
   }, [total]);
@@ -59,7 +64,9 @@ export function KitReveal({ loadout, onComplete }: { loadout: Loadout; onComplet
       <div className="parallel-reveal-heading">
         <h2>Rolling your kit</h2>
         <p role="status" aria-live="polite">
-          {landed ? 'All items selected.' : `${total} items rolling together · 3 seconds`}
+          {landedCount === total
+            ? 'All items selected.'
+            : `${landedCount} of ${total} items selected`}
         </p>
       </div>
       <div className="parallel-wheel-grid">
@@ -75,7 +82,15 @@ export function KitReveal({ loadout, onComplete }: { loadout: Loadout; onComplet
               <h3>{selection.label}</h3>
               <div className="wheel-window case-window" aria-hidden="true">
                 <span className="wheel-pointer" />
-                <div className="wheel-strip case-strip" style={style}>
+                <div
+                  className="wheel-strip case-strip"
+                  style={
+                    {
+                      ...style,
+                      '--case-delay': `${index * CASE_STAGGER_MS}ms`,
+                    } as CSSProperties
+                  }
+                >
                   {createRevealStrip(selection, catalog, index).map(({ item, winner }, card) => (
                     <div
                       key={card}
@@ -94,7 +109,10 @@ export function KitReveal({ loadout, onComplete }: { loadout: Loadout; onComplet
                   ))}
                 </div>
               </div>
-              <div className={`landed-selection ${landed ? 'visible' : ''}`}>
+              <div
+                className={`landed-selection ${index < landedCount ? 'visible' : ''}`}
+                aria-hidden={index >= landedCount}
+              >
                 <span>
                   {selectedItem?.name ?? 'Empty slot'}{' '}
                   <small>{revealQuantity(selection, selectedItem)}</small>

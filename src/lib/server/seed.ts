@@ -73,7 +73,11 @@ export async function seedDatabase(client: Database) {
             itemId,
             pool.min,
             pool.max,
-            JSON.stringify({ quantityCaps: pool.quantityCaps, isDefault: pool.isDefault }),
+            JSON.stringify({
+              quantityCaps: pool.quantityCaps,
+              quantityRanges: pool.quantityRanges,
+              isDefault: pool.isDefault,
+            }),
           ],
         );
   }

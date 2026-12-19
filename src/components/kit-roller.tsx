@@ -13,8 +13,8 @@ const kitDetails = {
     '3 Bandages',
     '2 Shield Rechargers',
     '1 additional medical item',
-    '1 utility item',
-    '1 grenade',
+    '1 utility item (Adrenaline Shots: 2–4)',
+    '1 grenade (Light Impact Grenades: 3–5)',
     '1 stack of matching ammo',
     'Common attachments or empty slots',
   ],
@@ -31,6 +31,7 @@ const kitDetails = {
   pink: [
     '3–5 Herbal Bandages',
     '5 Bandages',
+    '5 Shield Rechargers',
     '1–3 additional medical items (Vita Shot: 1)',
     '1–3 utility items',
     '1–3 grenades',
@@ -132,8 +133,8 @@ export function KitRoller({ tier }: { tier: KitTier }) {
               </div>
               <h2>Roll a {tier} kit</h2>
               <p>
-                All item wheels spin together. Default supplies and attachments are added
-                automatically.
+                Three-second rolls start 0.3 seconds apart. Ammo, default supplies and attachments
+                are added automatically.
               </p>
             </section>
           )}

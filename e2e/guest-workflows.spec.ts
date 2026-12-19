@@ -51,7 +51,7 @@ for (const [index, tier] of (['green', 'blue', 'pink'] as const).entries())
         .filter((entry) => entry.itemId === id)
         .reduce((sum, entry) => sum + entry.quantity, 0);
     expect(quantity('bandage')).toBe(tier === 'pink' ? 5 : 3);
-    if (tier !== 'pink') expect(quantity('shield-recharger')).toBe(tier === 'green' ? 2 : 4);
+    expect(quantity('shield-recharger')).toBe({ green: 2, blue: 4, pink: 5 }[tier]);
     if (tier === 'blue') expect(quantity('herbal-bandage')).toBe(2);
     if (tier === 'pink') {
       expect(quantity('herbal-bandage')).toBeGreaterThanOrEqual(3);
@@ -107,9 +107,7 @@ test('unconfigured sign in keeps guest randomization accessible and legacy libra
   await page.goto('/loadouts');
   await expect(page).toHaveURL(/\/my-randomizers$/);
 });
-test('mobile home, simultaneous wheels, and custom randomizer fit the viewport', async ({
-  page,
-}) => {
+test('mobile home, staggered wheels, and custom randomizer fit the viewport', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/');
   await expect(page.locator('.kit-card:visible')).toHaveCount(3);
@@ -127,7 +125,7 @@ test('mobile home, simultaneous wheels, and custom randomizer fit the viewport',
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
   await page.goto('/kits/blue');
   await page.getByRole('button', { name: 'Roll a blue kit', exact: true }).click();
-  await expect(page.locator('.parallel-wheel')).toHaveCount(7);
+  await expect(page.locator('.parallel-wheel')).toHaveCount(6);
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
   await page.getByRole('button', { name: 'Skip reveal' }).click();
   await expect(page.getByLabel('Your complete kit is ready', { exact: true })).toBeVisible();

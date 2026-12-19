@@ -52,26 +52,28 @@ Every account-data read, update, and deletion uses server-derived user identity 
 ## App behavior
 
 - `/`: concise welcome, green/blue/pink kit cards, Custom Randomizers, JFritz acknowledgement, and optional verified video embed.
-- `/kits/green`, `/kits/blue`, `/kits/pink`: generate the complete result first. All item wheels spin simultaneously for **three seconds**, passing 48 cards before landing. A brief 500 ms result hold precedes the equipment view. Attachments and default medical supplies do not receive visual wheels. Skip reveal and reduced motion remain supported.
-- `/custom`: configure eligible pools, fixed items, upgrade levels, attachments, quantity ranges, and optional slots (50% inclusion). Generated results share the equipment view and simultaneous animation. Experimental combinations show warnings. There is no exact-loadout builder or account save for generated results.
+- `/kits/green`, `/kits/blue`, `/kits/pink`: generate the complete result first. Item wheels start **0.3 seconds apart** and each spins for **three seconds**, passing 48 cards before landing. A brief 500 ms hold after the last winner precedes the equipment view. Ammo, attachments and default medical supplies appear in the completed kit without visual wheels. Skip reveal and reduced motion remain supported.
+- `/custom`: configure eligible pools, fixed items, upgrade levels, attachments, quantity ranges, and optional slots (50% inclusion). Generated results share the equipment view and staggered animation; ammo and attachments have no wheels. Experimental combinations show warnings. There is no exact-loadout builder or account save for generated results.
 - `/my-randomizers`: save, rename, edit, copy, and delete reusable randomizer presets. Legacy `/loadouts` links redirect here; historical exact-loadout records are retained without an application API.
 - `/signin`: GitHub sign-in, with guest access when account services are unconfigured.
 
-| Kit   | Default medical supplies (no wheels)               | Additional medical / utility / grenade                 | Ammo     |
-| ----- | -------------------------------------------------- | ------------------------------------------------------ | -------- |
-| Green | 3 Bandages, 2 Shield Rechargers                    | One separate selection per category, quantity 1 each   | 1 stack  |
-| Blue  | 2 Herbal Bandages, 3 Bandages, 4 Shield Rechargers | One separate selection per category, quantity 1?2 each | 2 stacks |
-| Pink  | 3?5 Herbal Bandages, 5 Bandages                    | One separate selection per category, quantity 1?3 each | 3 stacks |
+| Kit   | Default medical supplies (no wheels)                 | Additional medical / utility / grenade                 | Ammo     |
+| ----- | ---------------------------------------------------- | ------------------------------------------------------ | -------- |
+| Green | 3 Bandages, 2 Shield Rechargers                      | One separate selection per category, quantity 1 each   | 1 stack  |
+| Blue  | 2 Herbal Bandages, 3 Bandages, 4 Shield Rechargers   | One separate selection per category, quantity 1–2 each | 2 stacks |
+| Pink  | 3–5 Herbal Bandages, 5 Bandages, 5 Shield Rechargers | One separate selection per category, quantity 1–3 each | 3 stacks |
 
-Vita Shot is capped at one whenever selected. Every paid kit has exactly one level-one weapon and same-tier augment, plus a compatible shield. Pink shields are medium or compatible heavy. Hullcracker, novelty food/drinks, musical instruments, cameras, and similar novelty equipment are excluded from random selection. The curated medical pools use ordinary bandages, shield recovery, Vita items, and defibrillators.
+Light Impact Grenades give 3–5 and stims (Adrenaline Shots) give 2–4 when selected in paid kits, overriding the category's usual quantity. Their current pools are in the green kit. Custom presets retain their own configured quantity ranges. Vita Shot is capped at one whenever selected. Every paid kit has exactly one level-one weapon and same-tier augment, plus a compatible shield. Pink shields are medium or compatible heavy. Hullcracker, novelty food/drinks, musical instruments, cameras, and similar novelty equipment are excluded from random selection. The curated medical pools use ordinary bandages, shield recovery, Vita items, and defibrillators.
 
 Weapon attachments are generated silently per verified hardpoint. Maximum rarity is common (grey) for green kits, uncommon (green) for blue kits, and rare (blue) for pink kits. Each hardpoint first has a 65% attachment-selection chance, followed by rarity weights: none 40, common 50, uncommon 15, rare 1 (eligible tiers only). Rarity is selected before an item, so adding more blue choices never increases their probability. With all groups eligible, blue is approximately 0.61% per hardpoint. Duplicate hardpoints and incompatible modifications are excluded. Settings are configurable in the kit definitions.
+
+Equipped attachments appear inside each weapon panel with their item pictures, names, hardpoints, and rarity colors. This includes secondary weapons in custom results. Missing images use the existing labeled fallback.
 
 Sound is optional and initially muted. Keyboard navigation, result focus, reveal skipping, reduced motion, and responsive layouts are supported. Fonts and seeded item art are local. YouTube loads only after pressing play through its privacy-enhanced embed host.
 
 ## Catalog, sources, and configurable policies
 
-`src/lib/seed-items.json` is the reviewed development snapshot. `src/lib/catalog.ts` defines default tier pools/quantity bounds. PostgreSQL `kit_definitions` and ordered `kit_pools` can override matching policy revisions without rebuilding. Migration 002 adds per-pool metadata for quantity caps and default supplies. Run `npm run db:migrate` and `npm run db:seed` when upgrading an existing installation. Older cached policy revisions automatically use the current bundled rules until reseeded. **Ammo bounds in paid definitions count full ammunition stacks; all other bounds count individual items.** A preset's quantity bounds always count individual items. The engine converts totals to physical stacks using each item's stack limit.
+`src/lib/seed-items.json` is the reviewed development snapshot. `src/lib/catalog.ts` defines default tier pools/quantity bounds. PostgreSQL `kit_definitions` and ordered `kit_pools` can override matching policy revisions without rebuilding. Migration 002 adds per-pool metadata for quantity caps, item-specific `quantityRanges` and default supplies. Run `npm run db:migrate` and `npm run db:seed` when upgrading an existing installation. Older cached policy revisions automatically use the current bundled rules until reseeded. **Ammo bounds in paid definitions count full ammunition stacks; all other bounds count individual items.** A preset's quantity bounds always count individual items. The engine converts totals to physical stacks using each item's stack limit.
 
 The documented public [MetaForge API](https://metaforge.app/arc-raiders/api) is the only optional upstream data integration. Its [usage rules](https://metaforge.app/api-access) require attribution, local caching, a named User-Agent, and respect for rate limits; commercial use requires the appropriate permission/tier. The app displays a visible MetaForge link and never fetches upstream on a page view.
 
@@ -105,7 +107,7 @@ npm run test:e2e
 
 Unit/property tests cover paid rarity, exactly one level-one weapon, compatibility, matching ammo, stacks/capacity/weight, empty or impossible pools, and custom randomization. PGlite runs the actual PostgreSQL migration, idempotent seed, foreign keys, owner-scoped CRUD, SQL parameterization, cascade deletion, quotas, and mutation throttling. It is PostgreSQL compiled to WebAssembly, not a mocked SQL parser.
 
-Playwright uses installed Google Chrome (`channel: chrome`); install Chrome or run `npx playwright install chrome` on your test host. It starts the **production** server after `npm run build` (or reuses an existing one locally). Browser tests cover responsive layouts, guest flows, simultaneous three-second reveals, non-animated default supplies and attachments, reduced motion, presets, export, and client saved-record CRUD using explicitly mocked signed-in API responses. They do not assert that real GitHub credentials or a hosted PostgreSQL deployment have been exercised. Reports are written to ignored `playwright-report/` and `test-results/` directories.
+Playwright uses installed Google Chrome (`channel: chrome`); install Chrome or run `npx playwright install chrome` on your test host. It starts the **production** server after `npm run build` (or reuses an existing one locally). Browser tests cover responsive layouts, guest flows, staggered three-second reveals, non-animated ammo, default supplies and attachments, reduced motion, presets, export, and client saved-record CRUD using explicitly mocked signed-in API responses. They do not assert that real GitHub credentials or a hosted PostgreSQL deployment have been exercised. Reports are written to ignored `playwright-report/` and `test-results/` directories.
 
 ## Deploy to Vercel
 
@@ -122,7 +124,7 @@ This repository is prepared for Vercel, but **no Vercel deployment, external dat
 
 ```text
 src/app/                 Pages and server route handlers
-src/components/          Responsive UI, equipment, simultaneous wheels, preset editor and library
+src/components/          Responsive UI, equipment, staggered wheels, preset editor and library
 src/lib/engine.ts        Pure reusable randomization and analysis
 src/lib/catalog.ts       Configurable default kit policies
 src/lib/validation.ts    Shared payload schemas and reference validation

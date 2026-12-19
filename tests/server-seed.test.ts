@@ -41,12 +41,18 @@ describe('migration and local seed', () => {
         expect(restored.kits[tier].attachmentPolicy).toEqual(
           KIT_DEFINITIONS[tier].attachmentPolicy,
         );
+        for (const pool of KIT_DEFINITIONS[tier].pools.filter((pool) => pool.quantityRanges)) {
+          expect(
+            restored.kits[tier].pools.find((entry) => entry.category === pool.category)
+              ?.quantityRanges,
+          ).toEqual(pool.quantityRanges);
+        }
       }
       expect(restored.kits.pink.pools.find((pool) => pool.quantityCaps)?.quantityCaps).toEqual({
         'vita-shot': 1,
       });
       const legacy = restoreKitDefinitions(
-        [{ id: 'old-green', data: { ...KIT_DEFINITIONS.green, revision: 1 } }],
+        [{ id: 'old-green', data: { ...KIT_DEFINITIONS.green, revision: 3 } }],
         [],
       );
       expect(legacy.needsReseed).toBe(true);

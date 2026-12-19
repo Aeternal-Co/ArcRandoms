@@ -1289,6 +1289,54 @@ button {
   border-top: 1px solid #3a4530;
   padding-top: 7px;
 }
+.weapon-attachments {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 76px), 1fr));
+  gap: 6px;
+  list-style: none;
+  margin: 12px 0 0;
+  padding: 10px 0 0;
+  border-top: 1px solid #3a4530;
+}
+.weapon-attachment {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+  padding: 8px 5px;
+  text-align: center;
+  border: 1px solid color-mix(in srgb, var(--rarity) 30%, #293025);
+  background: color-mix(in srgb, var(--rarity) 6%, #11180f);
+}
+.weapon-attachments .weapon-attachment .item-image,
+.weapon-attachments .weapon-attachment .item-fallback {
+  width: 100%;
+  height: 44px;
+  object-fit: contain;
+}
+.attachment-hardpoint {
+  font-size: 0.625rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: #8fa17e;
+  overflow-wrap: anywhere;
+}
+.attachment-name {
+  font-size: 0.75rem;
+  line-height: 1.35;
+  color: var(--rarity);
+  overflow-wrap: anywhere;
+}
+@media (max-width: 600px) {
+  .equipment .equipped-grid:has(.weapon-attachments) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .equipment .equipped-grid:has(.weapon-attachments) .gear-slots {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
 .gear-slots {
   display: flex;
   flex-direction: column;
@@ -1464,6 +1512,10 @@ button {
 .extra-weapon .item-image {
   width: 50px;
   height: 32px;
+}
+.secondary-weapon-info {
+  flex: 1;
+  min-width: 0;
 }
 .loadout-warnings {
   display: flex;
@@ -4277,6 +4329,7 @@ input[type='checkbox'] {
   top: 15px;
   gap: 10px;
   animation: case-spin var(--case-duration) cubic-bezier(0.12, 0.65, 0.15, 1) both;
+  animation-delay: var(--case-delay, 0ms);
   will-change: transform;
 }
 .case-strip .wheel-card {
@@ -4504,7 +4557,7 @@ input[type='checkbox'] {
   }
 }
 
-/* Simultaneous three-second item wheels. */
+/* Overlapping three-second item wheels. */
 .parallel-reveal {
   background: #172017;
   border: 1px solid #46523d;
@@ -4594,7 +4647,7 @@ input[type='checkbox'] {
   }
 }
 
-/* Keep simultaneous rolls visible together in a compact matrix. */
+/* Keep overlapping rolls visible together in a compact matrix. */
 .parallel-wheel-grid {
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 12px;

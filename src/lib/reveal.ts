@@ -1,6 +1,7 @@
 import type { Item, Loadout, RevealSelection } from './types';
 
 export const CASE_SPIN_MS = 3_000;
+export const CASE_STAGGER_MS = 300;
 export const CASE_HOLD_MS = 500;
 export const CASE_WINNER_INDEX = 48;
 export const CASE_CARD_WIDTH = 132;
@@ -11,14 +12,23 @@ export interface RevealCard {
   winner: boolean;
 }
 
-/** Defaults and weapon modifications are applied without a visual wheel. */
+/** Defaults, ammunition and weapon modifications are applied without a visual wheel. */
 export function getVisibleReveals(loadout: Loadout, catalog: Item[]): RevealSelection[] {
-  return (loadout.reveals ?? []).filter(
-    (selection) =>
+  return (loadout.reveals ?? []).filter((selection) => {
+    const category = catalog.find((item) => item.id === selection.itemId)?.category;
+    const ammoSlot =
+      selection.eligibleItemIds.length > 0 &&
+      selection.eligibleItemIds.every(
+        (id) => catalog.find((item) => item.id === id)?.category === 'ammo',
+      );
+    return (
       !selection.isDefault &&
       selection.kind !== 'attachment' &&
-      catalog.find((item) => item.id === selection.itemId)?.category !== 'attachment',
-  );
+      category !== 'attachment' &&
+      category !== 'ammo' &&
+      !ammoSlot
+    );
+  });
 }
 
 /** Build presentation only. The actual winner is already fixed by the engine. */

@@ -110,12 +110,9 @@ describe.each<KitTier>(['green', 'blue', 'pink'])('%s paid kits', (tier) => {
       const baseline =
         tier === 'green'
           ? ['bandage', 'shield-recharger']
-          : tier === 'blue'
-            ? ['bandage', 'herbal-bandage', 'shield-recharger']
-            : ['bandage', 'herbal-bandage'];
+          : ['bandage', 'herbal-bandage', 'shield-recharger'];
       expect(amount(result, 'bandage')).toBe(tier === 'pink' ? 5 : 3);
-      if (tier !== 'pink')
-        expect(amount(result, 'shield-recharger')).toBe(tier === 'green' ? 2 : 4);
+      expect(amount(result, 'shield-recharger')).toBe({ green: 2, blue: 4, pink: 5 }[tier]);
       if (tier === 'blue') expect(amount(result, 'herbal-bandage')).toBe(2);
       if (tier !== 'green') expect(amount(result, 'vita-shot')).toBeLessThanOrEqual(1);
       if (tier === 'pink') {
@@ -129,9 +126,17 @@ describe.each<KitTier>(['green', 'blue', 'pink'])('%s paid kits', (tier) => {
       expect(extraHealing).toBeGreaterThanOrEqual(1);
       expect(extraHealing).toBeLessThanOrEqual(stacks);
       for (const name of ['utility', 'grenade'] as const) {
-        const total = category(result, name).reduce((sum, entry) => sum + entry.quantity, 0);
-        expect(total).toBeGreaterThanOrEqual(1);
-        expect(total).toBeLessThanOrEqual(stacks);
+        const entries = category(result, name);
+        expect(entries).toHaveLength(1);
+        const entry = entries[0];
+        const range =
+          entry.itemId === 'light-impact-grenade'
+            ? { min: 3, max: 5 }
+            : entry.itemId === 'adrenaline-shot'
+              ? { min: 2, max: 4 }
+              : { min: 1, max: stacks };
+        expect(entry.quantity).toBeGreaterThanOrEqual(range.min);
+        expect(entry.quantity).toBeLessThanOrEqual(range.max);
       }
     }
   });
@@ -166,6 +171,13 @@ describe.each<KitTier>(['green', 'blue', 'pink'])('%s paid kits', (tier) => {
 });
 
 describe('invalid paid-kit configuration', () => {
+  it('rejects an invalid item-specific quantity range', () => {
+    const definitions = structuredClone(KIT_DEFINITIONS);
+    definitions.green.pools.find((pool) => pool.category === 'grenade')!.quantityRanges = {
+      'light-impact-grenade': { min: 5, max: 3 },
+    };
+    expect(() => generatePaidKit('green', CATALOG, definitions)).toThrow(/per-item quantity range/);
+  });
   it('removes Hullcracker even when an unreviewed paid pool explicitly includes it', () => {
     const definitions = structuredClone(KIT_DEFINITIONS);
     definitions.pink.pools.find((pool) => pool.category === 'weapon')!.itemIds = ['hullcracker'];
@@ -211,6 +223,24 @@ describe('invalid paid-kit configuration', () => {
     definitions.green.pools.find((pool) => pool.category === 'weapon')!.itemIds = ['il-toro'];
     definitions.green.pools.find((pool) => pool.category === 'ammo')!.itemIds = ['light-ammo'];
     expect(() => generatePaidKit('green', CATALOG, definitions)).toThrow(EngineError);
+  });
+});
+
+describe('paid-kit item-specific quantities', () => {
+  it('rolls every allowed Light Impact Grenade and Adrenaline Shot quantity without changing other supplies', () => {
+    const seen = { grenades: new Set<number>(), stims: new Set<number>() };
+    for (let seed = 1; seed <= 200; seed++) {
+      const result = generatePaidKit('green', CATALOG, KIT_DEFINITIONS, seeded(seed));
+      for (const entry of result.entries) {
+        if (entry.itemId === 'light-impact-grenade') seen.grenades.add(entry.quantity);
+        if (entry.itemId === 'adrenaline-shot') seen.stims.add(entry.quantity);
+        if (['shrapnel-grenade', 'smoke-grenade', 'door-blocker'].includes(entry.itemId))
+          expect(entry.quantity).toBe(1);
+      }
+      expect(analyzeLoadout(result).warnings).toEqual([]);
+    }
+    expect([...seen.grenades].sort()).toEqual([3, 4, 5]);
+    expect([...seen.stims].sort()).toEqual([2, 3, 4]);
   });
 });
 

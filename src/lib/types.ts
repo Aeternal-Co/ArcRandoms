@@ -71,6 +71,7 @@ export interface KitPool {
   min: number;
   max: number;
   quantityCaps?: Record<string, number>;
+  quantityRanges?: Record<string, { min: number; max: number }>;
   isDefault?: boolean;
 }
 export interface AttachmentPolicy {

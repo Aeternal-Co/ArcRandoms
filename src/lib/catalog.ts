@@ -34,7 +34,7 @@ export const KIT_DEFINITIONS: Record<KitTier, KitDefinition> = {
     tier: 'green',
     name: 'Green Paid Kit',
     description: 'Uncommon weapon and augment, light shield, and one stack of ammo.',
-    revision: 3,
+    revision: 4,
     attachmentPolicy: { maxRarity: 'common', chance: 0.65, weights: { none: 40, common: 50 } },
     pools: [
       { category: 'weapon', itemIds: tierIds('weapon', 'green'), min: 1, max: 1 },
@@ -48,12 +48,14 @@ export const KIT_DEFINITIONS: Record<KitTier, KitDefinition> = {
         itemIds: ['shrapnel-grenade', 'light-impact-grenade'],
         min: 1,
         max: 1,
+        quantityRanges: { 'light-impact-grenade': { min: 3, max: 5 } },
       },
       {
         category: 'utility',
         itemIds: ['smoke-grenade', 'adrenaline-shot', 'door-blocker'],
         min: 1,
         max: 1,
+        quantityRanges: { 'adrenaline-shot': { min: 2, max: 4 } },
       },
       { category: 'ammo', itemIds: ammoIds, min: 1, max: 1 },
     ],
@@ -62,7 +64,7 @@ export const KIT_DEFINITIONS: Record<KitTier, KitDefinition> = {
     tier: 'blue',
     name: 'Blue Paid Kit',
     description: 'Rare weapon and augment, compatible shield, and two stacks of ammo.',
-    revision: 3,
+    revision: 4,
     attachmentPolicy: {
       maxRarity: 'green',
       chance: 0.65,
@@ -96,7 +98,7 @@ export const KIT_DEFINITIONS: Record<KitTier, KitDefinition> = {
     tier: 'pink',
     name: 'Pink Paid Kit',
     description: 'Epic weapon and augment, compatible shield, and three stacks of ammo.',
-    revision: 3,
+    revision: 5,
     attachmentPolicy: {
       maxRarity: 'blue',
       chance: 0.65,
@@ -108,6 +110,7 @@ export const KIT_DEFINITIONS: Record<KitTier, KitDefinition> = {
       { category: 'shield', itemIds: ['medium-shield', 'heavy-shield'], min: 1, max: 1 },
       { category: 'medical', itemIds: ['herbal-bandage'], min: 3, max: 5, isDefault: true },
       { category: 'medical', itemIds: ['bandage'], min: 5, max: 5, isDefault: true },
+      { category: 'medical', itemIds: ['shield-recharger'], min: 5, max: 5, isDefault: true },
       {
         category: 'medical',
         itemIds: [

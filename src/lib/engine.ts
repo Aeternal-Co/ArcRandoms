@@ -335,6 +335,8 @@ export function generatePaidKit(
     bounds(pool.min, pool.max, `${pool.category} pool`);
     for (const cap of Object.values(pool.quantityCaps ?? {}))
       bounds(cap, cap, `${pool.category} per-item quantity cap`);
+    for (const range of Object.values(pool.quantityRanges ?? {}))
+      bounds(range.min, range.max, `${pool.category} per-item quantity range`);
     const items = [...new Set(pool.itemIds)]
       .map((id) => byId.get(id))
       .filter(
@@ -440,8 +442,9 @@ export function generatePaidKit(
             const item = pick(items, rng);
             const multiplier = pool.category === 'ammo' ? item.stackSize : 1;
             const cap = pool.quantityCaps?.[item.id] ?? MAX_QUANTITY;
-            const minimum = Math.min(pool.min, cap);
-            const maximum = Math.min(pool.max, cap);
+            const range = pool.quantityRanges?.[item.id] ?? pool;
+            const minimum = Math.min(range.min, cap);
+            const maximum = Math.min(range.max, cap);
             const quantity = integer(minimum, maximum, rng) * multiplier;
             if (quantity > MAX_QUANTITY)
               throw new EngineError(`${item.name}: configured quantity exceeds ${MAX_QUANTITY}.`);

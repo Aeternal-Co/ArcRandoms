@@ -1,11 +1,43 @@
 'use client';
-import { Backpack, Coins, Shield, Weight, AlertTriangle, Crosshair } from 'lucide-react';
+import { Backpack, Coins, Shield, Weight, AlertTriangle, Crosshair, Puzzle } from 'lucide-react';
 import { analyzeLoadout } from '@/lib/engine';
 import type { Item, Loadout, LoadoutEntry } from '@/lib/types';
 import { useApp } from './app-provider';
 import { ItemArt } from './item-art';
 
 type Equipped = { entry: LoadoutEntry; item: Item };
+
+function WeaponAttachments({ weapon, items }: { weapon: Equipped; items: Item[] }) {
+  if (!weapon.entry.attachments?.length)
+    return <p className="attachments-text">No attachments equipped</p>;
+
+  return (
+    <ul className="weapon-attachments" aria-label={`${weapon.item.name} attachments`}>
+      {weapon.entry.attachments.map((id, index) => {
+        const attachment = items.find((item) => item.id === id && item.category === 'attachment');
+        return (
+          <li
+            className={`weapon-attachment rarity-${attachment?.rarity ?? 'common'}`}
+            key={`${id}-${index}`}
+          >
+            {attachment ? (
+              <ItemArt item={attachment} />
+            ) : (
+              <div className="item-fallback" aria-label="Unknown attachment">
+                <Puzzle size={28} />
+              </div>
+            )}
+            <span className="attachment-hardpoint">
+              {attachment?.attachmentSlot ?? 'Attachment'}
+            </span>
+            <span className="attachment-name">{attachment?.name ?? id}</span>
+          </li>
+        );
+      })}
+    </ul>
+  );
+}
+
 export function Equipment({ loadout, scanning = false }: { loadout: Loadout; scanning?: boolean }) {
   const { items } = useApp();
   const analysis = analyzeLoadout(loadout, items);
@@ -51,9 +83,6 @@ export function Equipment({ loadout, scanning = false }: { loadout: Loadout; sca
   }
   const emptySlots = Math.max(0, Math.min(24, analysis.capacity) - stackCount);
   const primary = equipment.weapon[0];
-  function attachmentNames(entry: LoadoutEntry) {
-    return entry.attachments?.map((id) => items.find((i) => i.id === id)?.name ?? id).join(' · ');
-  }
   return (
     <section className={`equipment ${scanning ? 'scanning' : ''}`} aria-label="Loadout equipment">
       <div className="equipment-header">
@@ -91,11 +120,7 @@ export function Equipment({ loadout, scanning = false }: { loadout: Loadout; sca
                   </div>
                   <span className="rarity-badge">{primary.item.rarity}</span>
                 </div>
-                <p className="attachments-text">
-                  {primary.entry.attachments?.length
-                    ? attachmentNames(primary.entry)
-                    : 'No attachments equipped'}
-                </p>
+                <WeaponAttachments weapon={primary} items={items} />
               </>
             ) : (
               <div className="empty-slot">
@@ -137,11 +162,11 @@ export function Equipment({ loadout, scanning = false }: { loadout: Loadout; sca
         {equipment.weapon.slice(1).map(({ entry, item }, index) => (
           <div className={`extra-weapon rarity-${item.rarity}`} key={index}>
             <ItemArt item={item} />
-            <div>
+            <div className="secondary-weapon-info">
               <strong>
                 Secondary · {item.name} · Level {entry.level ?? 1}
               </strong>
-              {entry.attachments?.length ? <p>{attachmentNames(entry)}</p> : null}
+              <WeaponAttachments weapon={{ entry, item }} items={items} />
             </div>
           </div>
         ))}
