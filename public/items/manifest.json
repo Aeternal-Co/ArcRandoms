@@ -1,0 +1,1250 @@
+[
+  {
+    "id": "acoustic-guitar",
+    "name": "Acoustic Guitar",
+    "file": "/items/acoustic-guitar.png",
+    "source": "https://static.metaforge.app/arc-raiders/preview/20260919/d9c60835c6d1d5f982988a666035a351d4c88621881909d11ad532e488726332.png",
+    "retrievedAt": "2026-12-18",
+    "providerUpdatedAt": "2026-10-09T09:06:05.083+00:00"
+  },
+  {
+    "id": "adrenaline-shot",
+    "name": "Adrenaline Shot",
+    "file": "/items/adrenaline-shot.png",
+    "source": "https://static.metaforge.app/arc-raiders/preview/20260919/9e21d8cae98c65d55483bf37c7cf06d9dbff738d2a3c645d4d2f7abd7fc83941.png",
+    "retrievedAt": "2026-12-18",
+    "providerUpdatedAt": "2026-10-09T09:06:05.083+00:00"
+  },
+  {
+    "id": "advanced-camera",
+    "name": "Advanced Camera",
+    "file": "/items/advanced-camera.png",
+    "source": "https://static.metaforge.app/arc-raiders/preview/20261007/f941d39ae5e5a5ea3c026da764d92020fc64c6b7af4b66570f1a8494d77c37ea.png",
+    "retrievedAt": "2026-12-18",
+    "providerUpdatedAt": "2026-10-09T09:06:05.083+00:00"
+  },
+  {
+    "id": "agave-juice",
+    "name": "Agave Juice",
+    "file": "/items/agave-juice.png",
+    "source": "https://static.metaforge.app/arc-raiders/preview/20260919/53804c645cf54cb99d533ce439ea469305bd4d8b00a031c47048230e63227661.png",
+    "retrievedAt": "2026-12-18",
+    "providerUpdatedAt": "2026-10-10T13:53:02.568149+00:00"
+  },
+  {
+    "id": "angled-grip-i",
+    "name": "Angled Grip I",
+    "file": "/items/angled-grip-i.png",
+    "source": "https://static.metaforge.app/arc-raiders/preview/20260919/4c44e2619035fa0140a30f8a263e1f3d5c1eee956512de3d534703d8442162b8.png",
+    "retrievedAt": "2026-12-18",
+    "providerUpdatedAt": "2026-10-10T13:53:02.568149+00:00"
+  },
+  {
+    "id": "angled-grip-ii",
+    "name": "Angled Grip II",
+    "file": "/items/angled-grip-ii.png",
+    "source": "https://static.metaforge.app/arc-raiders/preview/20260919/ca9c7e950391d0bd2178e314d76a2a2416cc5e157873b8093f543fd6a8b69944.png",
+    "retrievedAt": "2026-12-18",
+    "providerUpdatedAt": "2026-10-10T13:53:02.568149+00:00"
+  },
+  {
+    "id": "angled-grip-iii",
+    "name": "Angled Grip III",
+    "file": "/items/angled-grip-iii.png",
+    "source": "https://static.metaforge.app/arc-raiders/preview/20260919/a1be5d197069e1627c19c78c9983e6a94719d88600a48308756126640c62c008.png",
+    "retrievedAt": "2026-12-18",
+    "providerUpdatedAt": "2026-10-10T13:53:02.568149+00:00"
+  },
+  {
+    "id": "anvil-i",
+    "name": "Anvil I",
+    "file": "/items/anvil-i.png",
+    "source": "https://static.metaforge.app/arc-raiders/preview/20260919/a6f5ae7dd4f8bb866752445dad31655a1d934feb2aa2cd106c2ff8b9d70d10e1.png",
+    "retrievedAt": "2026-12-18",
+    "providerUpdatedAt": "2026-10-10T13:53:02.568149+00:00"
+  },
+  {
+    "id": "aphelion-rifle",
+    "name": "Aphelion Rifle",
+    "file": "/items/aphelion-rifle.png",
+    "source": "https://static.metaforge.app/arc-raiders/preview/20260919/c1c59f3cf0cd556bd66aeacc32db364e8db92fc8da6986f5f4fd60c1a3476ec2.png",
+    "retrievedAt": "2026-12-18",
+    "providerUpdatedAt": "2026-10-10T13:53:02.568149+00:00"
+  },
+  {
+    "id": "arpeggio-i",
+    "name": "Arpeggio I",
+    "file": "/items/arpeggio-i.png",
+    "source": "https://static.metaforge.app/arc-raiders/preview/20260919/dc3c4f9e8305eb41d5048c817029995c8197586441640c96f006e206f2ac95f2.png",
+    "retrievedAt": "2026-12-18",
+    "providerUpdatedAt": "2026-10-10T13:53:02.568149+00:00"
+  },
+  {
+    "id": "bandage",
+    "name": "Bandage",
+    "file": "/items/bandage.png",
+    "source": "https://static.metaforge.app/arc-raiders/preview/20260919/13c24f471f1344ead4c73185a4b9d5a1ba35564584bb0a2879c884ff70bd189b.png",
+    "retrievedAt": "2026-12-18",
+    "providerUpdatedAt": "2026-10-09T09:06:05.083+00:00"
+  },
+  {
+    "id": "banjo",
+    "name": "Banjo",
+    "file": "/items/banjo.png",
+    "source": "https://static.metaforge.app/arc-raiders/preview/20261007/fb27de463b8246ff7886bd14a2b36015f5fad94c28ac7a3c80abd20dac683595.png",
+    "retrievedAt": "2026-12-18",
+    "providerUpdatedAt": "2026-11-18T08:25:27.782981+00:00"
+  },
+  {
+    "id": "bantam",
+    "name": "Bantam I",
+    "file": "/items/bantam.png",
+    "source": "https://static.metaforge.app/arc-raiders/preview/20261007/409af2360aa05662035a9cb36b28108455a57ae41ac6c906f6c4ddcd9772c2bc.png",
+    "retrievedAt": "2026-12-18",
+    "providerUpdatedAt": "2026-10-10T13:53:02.568149+00:00"
+  },
+  {
+    "id": "barricade-kit",
+    "name": "Barricade Kit",
+    "file": "/items/barricade-kit.png",
+    "source": "https://static.metaforge.app/arc-raiders/preview/20260919/ba60825f710a56390176a874af212a413552a4a7a458d7a0ff55ae75f547a911.png",
+    "retrievedAt": "2026-12-18",
+    "providerUpdatedAt": "2026-10-10T13:53:02.568149+00:00"
+  },
+  {
+    "id": "camera",
+    "name": "Basic Camera",
+    "file": "/items/camera.png",
+    "source": "https://static.metaforge.app/arc-raiders/preview/20261007/634bc0f4089e315d98063c5b1bd4276aa23abc14026e030be36c91e40da3cf7a.png",
+    "retrievedAt": "2026-12-18",
+    "providerUpdatedAt": "2026-10-09T09:06:05.083+00:00"
+  },
+  {
+    "id": "bettina-i",
+    "name": "Bettina I",
+    "file": "/items/bettina-i.png",
+    "source": "https://static.metaforge.app/arc-raiders/preview/20260919/06d8b439ec8641b72149d65110cb898fd16164349ed124f14c9391810d56e526.png",
+    "retrievedAt": "2026-12-18",
+    "providerUpdatedAt": "2026-10-10T13:53:02.568149+00:00"
+  },
+  {
+    "id": "binoculars",
+    "name": "Binoculars",
+    "file": "/items/binoculars.png",
+    "source": "https://static.metaforge.app/arc-raiders/preview/20260919/70ffa91f9aaea31533394802e9b232de7240ac4e0c116eb3d2880817201b2df0.png",
+    "retrievedAt": "2026-12-18",
+    "providerUpdatedAt": "2026-10-09T09:06:05.083+00:00"
+  },
+  {
+    "id": "blaze-grenade",
+    "name": "Blaze Grenade",
+    "file": "/items/blaze-grenade.png",
+    "source": "https://static.metaforge.app/arc-raiders/preview/20260919/04aa543b63dda602e46d32d16f106e30cdde922af601538981bf3d9c68247da2.png",
+    "retrievedAt": "2026-12-18",
+    "providerUpdatedAt": "2026-10-09T09:06:05.083+00:00"
+  },
+  {
+    "id": "blaze-grenade-trap",
+    "name": "Blaze Grenade Trap",
+    "file": "/items/blaze-grenade-trap.png",
+    "source": "https://static.metaforge.app/arc-raiders/preview/20260919/9d18194935535872b01fa72626f28a3e643e05530efca52143cb90ebaf069944.png",
+    "retrievedAt": "2026-12-18",
+    "providerUpdatedAt": "2026-10-10T13:53:02.568149+00:00"
+  },
+  {
+    "id": "blue-light-stick",
+    "name": "Blue Light Stick",
+    "file": "/items/blue-light-stick.png",
+    "source": "https://static.metaforge.app/arc-raiders/preview/20260919/ae0627b40d61747106b940cb528e9c9643c3f4eca78a74fecd0a9a4487bedbd0.png",
+    "retrievedAt": "2026-12-18",
+    "providerUpdatedAt": "2026-10-10T13:53:02.568149+00:00"
+  },
+  {
+    "id": "bobcat-i",
+    "name": "Bobcat I",
+    "file": "/items/bobcat-i.png",
+    "source": "https://static.metaforge.app/arc-raiders/preview/20260919/234ed5bfd984b29d6c08c0bd3290a9ef862ad0b1b97e9c8d8b145c7d4c43d2bb.png",
+    "retrievedAt": "2026-12-18",
+    "providerUpdatedAt": "2026-10-10T13:53:02.568149+00:00"
+  },
+  {
+    "id": "burletta-i",
+    "name": "Burletta I",
+    "file": "/items/burletta-i.png",
+    "source": "https://static.metaforge.app/arc-raiders/preview/20260919/9ecca70d1bb2420829cdcf6cc7a868dc14b70c1217ae689863f5b3a9adaf35f2.png",
+    "retrievedAt": "2026-12-18",
+    "providerUpdatedAt": "2026-10-10T13:53:02.568149+00:00"
+  },
+  {
+    "id": "canto",
+    "name": "Canto I",
+    "file": "/items/canto.png",
+    "source": "https://static.metaforge.app/arc-raiders/preview/20260919/98ca26be2da12d290d00b451ed6b738581335d77b2a36d9ba3317c160923c331.png",
+    "retrievedAt": "2026-12-18",
+    "providerUpdatedAt": "2026-10-10T13:53:02.568149+00:00"
+  },
+  {
+    "id": "combat-mk-1",
+    "name": "Combat Mk. 1",
+    "file": "/items/combat-mk-1.png",
+    "source": "https://static.metaforge.app/arc-raiders/preview/20260919/d412eeea0c8bfeb131a25573c1674618c094db3b45a4f1dc0ad9f5838cf7ea32.png",
+    "retrievedAt": "2026-12-18",
+    "providerUpdatedAt": "2026-10-09T09:06:05.083+00:00"
+  },
+  {
+    "id": "combat-mk-2",
+    "name": "Combat Mk. 2",
+    "file": "/items/combat-mk-2.png",
+    "source": "https://static.metaforge.app/arc-raiders/preview/20260919/02a71d61c0f0ebf1335239d98081e63253b6a5811ced40d2f3130d36808fc7b6.png",
+    "retrievedAt": "2026-12-18",
+    "providerUpdatedAt": "2026-10-09T09:06:05.083+00:00"
+  },
+  {
+    "id": "combat-mk-3-aggressive",
+    "name": "Combat Mk. 3 (Aggressive)",
+    "file": "/items/combat-mk-3-aggressive.png",
+    "source": "https://static.metaforge.app/arc-raiders/preview/20260919/cc8898f40ea215bb6d3436830b6bca2bbe70b6565caa07801fbc06ba6221bfab.png",
+    "retrievedAt": "2026-12-18",
+    "providerUpdatedAt": "2026-10-09T09:06:05.083+00:00"
+  },
+  {
+    "id": "combat-mk3-flanking",
+    "name": "Combat Mk. 3 (Flanking)",
+    "file": "/items/combat-mk3-flanking.png",
+    "source": "https://static.metaforge.app/arc-raiders/preview/20260919/b3edb8677edcedbbae18bf33ae761786cabb3f542fb94161056b0078a3aa833b.png",
+    "retrievedAt": "2026-12-18",
+    "providerUpdatedAt": "2026-10-09T09:06:05.083+00:00"
+  },
+  {
+    "id": "compensator-i",
+    "name": "Compensator I",
+    "file": "/items/compensator-i.png",
+    "source": "https://static.metaforge.app/arc-raiders/preview/20260919/7f27cc00f01c0aecd85eef304a5d441f7bd465824f53b615d6b0d04340baefdd.png",
+    "retrievedAt": "2026-12-18",
+    "providerUpdatedAt": "2026-10-10T13:53:02.568149+00:00"
+  },
+  {
+    "id": "compensator-ii",
+    "name": "Compensator II",
+    "file": "/items/compensator-ii.png",
+    "source": "https://static.metaforge.app/arc-raiders/preview/20260919/d7f730b4f4809fff3b1e2065e4856fc8bcf72176d59cde06a5c62c1f9986e910.png",
+    "retrievedAt": "2026-12-18",
+    "providerUpdatedAt": "2026-10-10T13:53:02.568149+00:00"
+  },
+  {
+    "id": "compensator-iii",
+    "name": "Compensator III",
+    "file": "/items/compensator-iii.png",
+    "source": "https://static.metaforge.app/arc-raiders/preview/20260919/294d7f82b4da2e39c9c89c19f7cedc8ae90fadad4af33305150806b11065a118.png",
+    "retrievedAt": "2026-12-18",
+    "providerUpdatedAt": "2026-10-10T13:53:02.568149+00:00"
+  },
+  {
+    "id": "crash-mat",
+    "name": "Crash Mat",
+    "file": "/items/crash-mat.png",
+    "source": "https://static.metaforge.app/arc-raiders/preview/20260919/6581de6faad5f93d3955f209b0790a88f796a5b967531aa10b8913dc3d4aa670.png",
+    "retrievedAt": "2026-12-18",
+    "providerUpdatedAt": "2026-12-08T19:40:25.50315+00:00"
+  },
+  {
+    "id": "deadline",
+    "name": "Deadline",
+    "file": "/items/deadline.png",
+    "source": "https://static.metaforge.app/arc-raiders/preview/20260919/8af3c45402fe1d383e6eeb175d17b566b7622c0488543f3dccc8479724307410.png",
+    "retrievedAt": "2026-12-18",
+    "providerUpdatedAt": "2026-10-10T13:53:02.568149+00:00"
+  },
+  {
+    "id": "defibrillator",
+    "name": "Defibrillator",
+    "file": "/items/defibrillator.png",
+    "source": "https://static.metaforge.app/arc-raiders/preview/20260919/1aef07229aa99c8801612a889958b02f7faf5928905d6912bb6af480bbe403f1.png",
+    "retrievedAt": "2026-12-18",
+    "providerUpdatedAt": "2026-10-09T09:06:05.083+00:00"
+  },
+  {
+    "id": "dockmasters-detector",
+    "name": "Dockmaster's Detector",
+    "file": "/items/dockmasters-detector.png",
+    "source": "https://static.metaforge.app/arc-raiders/preview/20260919/37c76f5c2ae23e69fe9ed1945317169cfece82f94f279bb0d19a0e6fda433261.png",
+    "retrievedAt": "2026-12-18",
+    "providerUpdatedAt": "2026-11-18T11:12:00.079804+00:00"
+  },
+  {
+    "id": "dolabra",
+    "name": "Dolabra",
+    "file": "/items/dolabra.png",
+    "source": "https://static.metaforge.app/arc-raiders/preview/20260919/b2827c8b5214e825d552056b77e93b6b40302868e25d51fe4273af47ce8ee399.png",
+    "retrievedAt": "2026-12-18",
+    "providerUpdatedAt": "2026-10-10T13:53:02.568149+00:00"
+  },
+  {
+    "id": "door-blocker",
+    "name": "Door Blocker",
+    "file": "/items/door-blocker.png",
+    "source": "https://static.metaforge.app/arc-raiders/preview/20260919/ca2b4a3b43168542c95cb060092e4693d8b9da68b0752eb13eb3a1bd4259d739.png",
+    "retrievedAt": "2026-12-18",
+    "providerUpdatedAt": "2026-10-09T09:06:05.083+00:00"
+  },
+  {
+    "id": "emperor-beacon",
+    "name": "Emperor Beacon",
+    "file": "/items/emperor-beacon.png",
+    "source": "https://static.metaforge.app/arc-raiders/preview/20261007/3cc9db113cc5eaeecf42956dd6e758c760ac2b5630805f3ae1c433f26890135d.png",
+    "retrievedAt": "2026-12-18",
+    "providerUpdatedAt": "2026-10-09T09:06:05.083+00:00"
+  },
+  {
+    "id": "energy-ammo",
+    "name": "Energy Clip",
+    "file": "/items/energy-ammo.png",
+    "source": "https://static.metaforge.app/arc-raiders/preview/20260919/6c4eddf8f45fd4270d5557cf747b5319d08705259047cd1f823d326e1dfd76e5.png",
+    "retrievedAt": "2026-12-18",
+    "providerUpdatedAt": "2026-10-09T09:06:05.083+00:00"
+  },
+  {
+    "id": "equalizer-i",
+    "name": "Equalizer",
+    "file": "/items/equalizer-i.png",
+    "source": "https://static.metaforge.app/arc-raiders/preview/20260919/b3f9cde8f883d8f923d0c6ae110f44e74dfe5ca1bcdb5dd50f7b95a5d20c4334.png",
+    "retrievedAt": "2026-12-18",
+    "providerUpdatedAt": "2026-10-10T13:53:02.568149+00:00"
+  },
+  {
+    "id": "explosive-mine",
+    "name": "Explosive Mine",
+    "file": "/items/explosive-mine.png",
+    "source": "https://static.metaforge.app/arc-raiders/preview/20260919/8f9763acaff22b5030b063a28f73f7b3bc97b30016cfd0a3d06437fa6a1b297e.png",
+    "retrievedAt": "2026-12-18",
+    "providerUpdatedAt": "2026-10-09T09:06:05.083+00:00"
+  },
+  {
+    "id": "extended-barrel-i",
+    "name": "Extended Barrel I",
+    "file": "/items/extended-barrel-i.png",
+    "source": "https://static.metaforge.app/arc-raiders/preview/20260919/a421d0bd51138a856c152097302fa97d4519bf2dc7349ac55c04d2c0974673a7.png",
+    "retrievedAt": "2026-12-18",
+    "providerUpdatedAt": "2026-10-10T13:53:02.568149+00:00"
+  },
+  {
+    "id": "extended-barrel-ii",
+    "name": "Extended Barrel II",
+    "file": "/items/extended-barrel-ii.png",
+    "source": "https://static.metaforge.app/arc-raiders/preview/20260919/38b672c44d34919e1c3290674ec672cdd59ac192046c0388abd32801760186a7.png",
+    "retrievedAt": "2026-12-18",
+    "providerUpdatedAt": "2026-10-10T13:53:02.568149+00:00"
+  },
+  {
+    "id": "extended-barrel",
+    "name": "Extended Barrel III",
+    "file": "/items/extended-barrel.png",
+    "source": "https://static.metaforge.app/arc-raiders/preview/20260919/b145aae2d954220de3ca426e3963d4775e17a5eac150a6455ca8a7b92414a2bc.png",
+    "retrievedAt": "2026-12-18",
+    "providerUpdatedAt": "2026-10-10T13:53:02.568149+00:00"
+  },
+  {
+    "id": "extended-light-mag-i",
+    "name": "Extended Light Mag I",
+    "file": "/items/extended-light-mag-i.png",
+    "source": "https://static.metaforge.app/arc-raiders/preview/20260919/90b6f6fca9bb0be802577e36523dd0e9a622d4cd1b677d7e99f3cf6dea03052f.png",
+    "retrievedAt": "2026-12-18",
+    "providerUpdatedAt": "2026-10-09T09:06:05.083+00:00"
+  },
+  {
+    "id": "extended-light-mag-ii",
+    "name": "Extended Light Mag II",
+    "file": "/items/extended-light-mag-ii.png",
+    "source": "https://static.metaforge.app/arc-raiders/preview/20260919/2c3769fa21cd983c0803ddd5b2db2cd07ce3962a3a676acafcecc7258f503930.png",
+    "retrievedAt": "2026-12-18",
+    "providerUpdatedAt": "2026-10-09T09:06:05.083+00:00"
+  },
+  {
+    "id": "extended-light-mag-iii",
+    "name": "Extended Light Mag III",
+    "file": "/items/extended-light-mag-iii.png",
+    "source": "https://static.metaforge.app/arc-raiders/preview/20260919/6ed9285787a45c859de10dffe895b1c6e7c16bf3a028f5e9581186aec01f9041.png",
+    "retrievedAt": "2026-12-18",
+    "providerUpdatedAt": "2026-10-09T09:06:05.083+00:00"
+  },
+  {
+    "id": "extended-medium-mag-i",
+    "name": "Extended Medium Mag I",
+    "file": "/items/extended-medium-mag-i.png",
+    "source": "https://static.metaforge.app/arc-raiders/preview/20260919/ee37313af139aa2193ed11c2640cdedab3d1f372ebacac8c8d4ec65199d6efd7.png",
+    "retrievedAt": "2026-12-18",
+    "providerUpdatedAt": "2026-10-09T09:06:05.083+00:00"
+  },
+  {
+    "id": "extended-medium-mag-ii",
+    "name": "Extended Medium Mag II",
+    "file": "/items/extended-medium-mag-ii.png",
+    "source": "https://static.metaforge.app/arc-raiders/preview/20260919/f119f93a0345d1e7c439f2c4262401d9d364422f74a17435541895d2bd5cb834.png",
+    "retrievedAt": "2026-12-18",
+    "providerUpdatedAt": "2026-10-09T09:06:05.083+00:00"
+  },
+  {
+    "id": "extended-medium-mag-iii",
+    "name": "Extended Medium Mag III",
+    "file": "/items/extended-medium-mag-iii.png",
+    "source": "https://static.metaforge.app/arc-raiders/preview/20260919/cd860795ceab3ce1b622a3583d12b44b44c81b2c6b739ae30d53d7a2cf0283b4.png",
+    "retrievedAt": "2026-12-18",
+    "providerUpdatedAt": "2026-10-09T09:06:05.083+00:00"
+  },
+  {
+    "id": "extended-shotgun-mag-i",
+    "name": "Extended Shotgun Mag I",
+    "file": "/items/extended-shotgun-mag-i.png",
+    "source": "https://static.metaforge.app/arc-raiders/preview/20260919/ed41b4289f1a8df533769c1996b9e494b64c2ac1d53292b0911d9210c8f42eac.png",
+    "retrievedAt": "2026-12-18",
+    "providerUpdatedAt": "2026-10-09T09:06:05.083+00:00"
+  },
+  {
+    "id": "extended-shotgun-mag-ii",
+    "name": "Extended Shotgun Mag II",
+    "file": "/items/extended-shotgun-mag-ii.png",
+    "source": "https://static.metaforge.app/arc-raiders/preview/20260919/418e6b3b8b3c99f38da5a7ffdb669f97ef26c80b490619105434964101cca2a5.png",
+    "retrievedAt": "2026-12-18",
+    "providerUpdatedAt": "2026-10-09T09:06:05.083+00:00"
+  },
+  {
+    "id": "extended-shotgun-mag-iii",
+    "name": "Extended Shotgun Mag III",
+    "file": "/items/extended-shotgun-mag-iii.png",
+    "source": "https://static.metaforge.app/arc-raiders/preview/20260919/eade70ed836f18d3d9d49cf96d654a0e81b8cbc0c4cfbcea83720833de06ff69.png",
+    "retrievedAt": "2026-12-18",
+    "providerUpdatedAt": "2026-10-09T09:06:05.083+00:00"
+  },
+  {
+    "id": "ferro-i",
+    "name": "Ferro I",
+    "file": "/items/ferro-i.png",
+    "source": "https://static.metaforge.app/arc-raiders/preview/20260919/fe769a6a4d3138fc4ab1cd5dbc9d8894b1f0f7cbfd117d27243d60f4dd251ab5.png",
+    "retrievedAt": "2026-12-18",
+    "providerUpdatedAt": "2026-10-10T13:53:02.568149+00:00"
+  },
+  {
+    "id": "firecracker",
+    "name": "Firecracker",
+    "file": "/items/firecracker.png",
+    "source": "https://static.metaforge.app/arc-raiders/preview/20260919/0a12c668d633574b6f139c4a47a792e30babf3ba8250cb99541b0ea642703bd6.png",
+    "retrievedAt": "2026-12-18",
+    "providerUpdatedAt": "2026-10-09T09:06:05.083+00:00"
+  },
+  {
+    "id": "fireworks-box",
+    "name": "Fireworks Box",
+    "file": "/items/fireworks-box.png",
+    "source": "https://static.metaforge.app/arc-raiders/preview/20260919/fa7ca398b8d73c60cfb9583abc7e9935c0fda58f9d288011fac09a2f1204a34c.png",
+    "retrievedAt": "2026-12-18",
+    "providerUpdatedAt": "2026-10-09T09:06:05.083+00:00"
+  },
+  {
+    "id": "flame-spray",
+    "name": "Flame Spray",
+    "file": "/items/flame-spray.png",
+    "source": "https://static.metaforge.app/arc-raiders/preview/20260919/f3c9c5d54a3742462333a149311fc77febd063f059ead3dda53640a827550657.png",
+    "retrievedAt": "2026-12-18",
+    "providerUpdatedAt": "2026-12-08T19:40:25.50315+00:00"
+  },
+  {
+    "id": "free-loadout-augment",
+    "name": "Free Loadout Augment",
+    "file": "/items/free-loadout-augment.png",
+    "source": "https://static.metaforge.app/arc-raiders/preview/20260919/02097444028094f5dd0bc0fb00d4720cad85a613cd49ff4273c61f533de8dd98.png",
+    "retrievedAt": "2026-12-18",
+    "providerUpdatedAt": "2026-10-09T09:06:05.083+00:00"
+  },
+  {
+    "id": "fruit-mix",
+    "name": "Fruit Mix",
+    "file": "/items/fruit-mix.png",
+    "source": "https://static.metaforge.app/arc-raiders/preview/20260919/c2cd4d5fbaeb83afe3ce65cac230a522ba53b16607ab0c1736882557a63db044.png",
+    "retrievedAt": "2026-12-18",
+    "providerUpdatedAt": "2026-10-09T09:06:05.083+00:00"
+  },
+  {
+    "id": "gas-grenade",
+    "name": "Gas Grenade",
+    "file": "/items/gas-grenade.png",
+    "source": "https://static.metaforge.app/arc-raiders/preview/20260919/8f1479e6d22cf5c3d6c1a5943b2d2907883b6503ff9b3a3013791ebc1328d754.png",
+    "retrievedAt": "2026-12-18",
+    "providerUpdatedAt": "2026-10-10T13:53:02.568149+00:00"
+  },
+  {
+    "id": "gas-grenade-trap",
+    "name": "Gas Grenade Trap",
+    "file": "/items/gas-grenade-trap.png",
+    "source": "https://static.metaforge.app/arc-raiders/preview/20260919/48f2d91094cafc584fb27ed0d1355f09d63dd6767b491b967eaa65f46e2a1299.png",
+    "retrievedAt": "2026-12-18",
+    "providerUpdatedAt": "2026-10-10T13:53:02.568149+00:00"
+  },
+  {
+    "id": "gas-mine",
+    "name": "Gas Mine",
+    "file": "/items/gas-mine.png",
+    "source": "https://static.metaforge.app/arc-raiders/preview/20260919/ed58f4a842dd36a2abf3b7e18e24170f2bdaad057c047b8bc7bb808d9567ad2e.png",
+    "retrievedAt": "2026-12-18",
+    "providerUpdatedAt": "2026-10-10T13:53:02.568149+00:00"
+  },
+  {
+    "id": "grappling-hook",
+    "name": "Grappling Hook",
+    "file": "/items/grappling-hook.png",
+    "source": "https://static.metaforge.app/arc-raiders/preview/20261007/5e55dd1648ad4ac197abac2433d348912cd6a6d93ed9696fcbad189f6ab04406.png",
+    "retrievedAt": "2026-12-18",
+    "providerUpdatedAt": "2026-10-10T13:53:02.568149+00:00"
+  },
+  {
+    "id": "green-light-stick",
+    "name": "Green Light Stick",
+    "file": "/items/green-light-stick.png",
+    "source": "https://static.metaforge.app/arc-raiders/preview/20260919/d48dfae88f2a33d6b20c7022cfbfcbeb4ea79a19f60eeb74251929b9b473a022.png",
+    "retrievedAt": "2026-12-18",
+    "providerUpdatedAt": "2026-10-10T13:53:02.568149+00:00"
+  },
+  {
+    "id": "hairpin-i",
+    "name": "Hairpin I",
+    "file": "/items/hairpin-i.png",
+    "source": "https://static.metaforge.app/arc-raiders/preview/20260919/5a865fad284b381230c7f98be198e94a0ba848ea049477316947eb52164bd22b.png",
+    "retrievedAt": "2026-12-18",
+    "providerUpdatedAt": "2026-10-10T13:53:02.568149+00:00"
+  },
+  {
+    "id": "harmonica",
+    "name": "Harmonica",
+    "file": "/items/harmonica.png",
+    "source": "https://static.metaforge.app/arc-raiders/preview/20261007/a85524e200c2f84d2bf9f9e146b32e167059dcb3edeba44b1b76c5a8f8009686.png",
+    "retrievedAt": "2026-12-18",
+    "providerUpdatedAt": "2026-10-09T13:13:58.52194+00:00"
+  },
+  {
+    "id": "heavy-ammo",
+    "name": "Heavy Ammo",
+    "file": "/items/heavy-ammo.png",
+    "source": "https://static.metaforge.app/arc-raiders/preview/20260919/2b70c72608d811d0285e411a0ab4be1bf79bd301289a2b8010f5a6e95e4d5da9.png",
+    "retrievedAt": "2026-12-18",
+    "providerUpdatedAt": "2026-10-09T09:06:05.083+00:00"
+  },
+  {
+    "id": "heavy-fuze-grenade",
+    "name": "Heavy Fuze Grenade",
+    "file": "/items/heavy-fuze-grenade.png",
+    "source": "https://static.metaforge.app/arc-raiders/preview/20260919/c796c3f134a51ab984cdf1d425d55bcb4af05ee6222dbf842de77621d423be20.png",
+    "retrievedAt": "2026-12-18",
+    "providerUpdatedAt": "2026-10-09T09:06:05.083+00:00"
+  },
+  {
+    "id": "heavy-shield",
+    "name": "Heavy Shield",
+    "file": "/items/heavy-shield.png",
+    "source": "https://static.metaforge.app/arc-raiders/preview/20260919/e2112dd94fda71e137a147a9e336c9e10feb7cb8b5a304de1830f732ac800efe.png",
+    "retrievedAt": "2026-12-18",
+    "providerUpdatedAt": "2026-10-09T13:13:58.52194+00:00"
+  },
+  {
+    "id": "herbal-bandage",
+    "name": "Herbal Bandage",
+    "file": "/items/herbal-bandage.png",
+    "source": "https://static.metaforge.app/arc-raiders/preview/20260919/8b633a2d39efcb5342abd95c934f9590ada792dedf9c61fead906bc80e606050.png",
+    "retrievedAt": "2026-12-18",
+    "providerUpdatedAt": "2026-10-09T09:06:05.083+00:00"
+  },
+  {
+    "id": "horizontal-grip",
+    "name": "Horizontal Grip",
+    "file": "/items/horizontal-grip.png",
+    "source": "https://static.metaforge.app/arc-raiders/preview/20260919/2739ccfc9d37bb54f76e7ec96d78b812be6fe59c2b29fd72e6399871599566dc.png",
+    "retrievedAt": "2026-12-18",
+    "providerUpdatedAt": "2026-10-10T13:53:02.568149+00:00"
+  },
+  {
+    "id": "hullcracker-i",
+    "name": "Hullcracker I",
+    "file": "/items/hullcracker-i.png",
+    "source": "https://static.metaforge.app/arc-raiders/preview/20260919/bb34cb6de72f17249fa398720b89d5cdcdce713cc258b24f5bb88cc315908418.png",
+    "retrievedAt": "2026-12-18",
+    "providerUpdatedAt": "2026-10-10T13:53:02.568149+00:00"
+  },
+  {
+    "id": "il-toro-i",
+    "name": "Il Toro I",
+    "file": "/items/il-toro-i.png",
+    "source": "https://static.metaforge.app/arc-raiders/preview/20260919/07b56ac03f97e123f766b771a6757aa30d66fd7517af99130accf95d63414ec6.png",
+    "retrievedAt": "2026-12-18",
+    "providerUpdatedAt": "2026-10-10T13:53:02.568149+00:00"
+  },
+  {
+    "id": "jolt-mine",
+    "name": "Jolt Mine",
+    "file": "/items/jolt-mine.png",
+    "source": "https://static.metaforge.app/arc-raiders/preview/20260919/2666019a2bd9bf9cc0bb76b8791dab4da5c58adffb3d6b59434538d6ed0a07bb.png",
+    "retrievedAt": "2026-12-18",
+    "providerUpdatedAt": "2026-12-08T19:40:25.50315+00:00"
+  },
+  {
+    "id": "jupiter-i",
+    "name": "Jupiter",
+    "file": "/items/jupiter-i.png",
+    "source": "https://static.metaforge.app/arc-raiders/preview/20260919/2d362cc57d7afab8806b349868e6ebababf0066c4ced7accdea5cafde1b273ea.png",
+    "retrievedAt": "2026-12-18",
+    "providerUpdatedAt": "2026-10-10T13:53:02.568149+00:00"
+  },
+  {
+    "id": "kettle-i",
+    "name": "Kettle I",
+    "file": "/items/kettle-i.png",
+    "source": "https://static.metaforge.app/arc-raiders/preview/20260919/6eb605bf6b6e2c4fd69593aca5a520936c86f23c5a72ea71e29567650aef9823.png",
+    "retrievedAt": "2026-12-18",
+    "providerUpdatedAt": "2026-10-10T13:53:02.568149+00:00"
+  },
+  {
+    "id": "kinetic-converter",
+    "name": "Kinetic Converter",
+    "file": "/items/kinetic-converter.png",
+    "source": "https://static.metaforge.app/arc-raiders/preview/20260919/f2890fd902a9650a9327e4f2c6ff5bbdc3b5b9ea81b6266b936a3fed52ce9fc7.png",
+    "retrievedAt": "2026-12-18",
+    "providerUpdatedAt": "2026-10-10T13:53:02.568149+00:00"
+  },
+  {
+    "id": "launcher-ammo",
+    "name": "Launcher Ammo",
+    "file": "/items/launcher-ammo.png",
+    "source": "https://static.metaforge.app/arc-raiders/preview/20260919/91687ed2ba3b3e1af1f3586f7b51caf4d45c57f614e92fe237eb2018e8a9105d.png",
+    "retrievedAt": "2026-12-18",
+    "providerUpdatedAt": "2026-10-09T09:06:05.083+00:00"
+  },
+  {
+    "id": "light-ammo",
+    "name": "Light Ammo",
+    "file": "/items/light-ammo.png",
+    "source": "https://static.metaforge.app/arc-raiders/preview/20260919/0349d310ba52801cd54474d20d28224dacc8d721e0113609ef9724178de9ddad.png",
+    "retrievedAt": "2026-12-18",
+    "providerUpdatedAt": "2026-10-09T09:06:05.083+00:00"
+  },
+  {
+    "id": "light-impact-grenade",
+    "name": "Light Impact Grenade",
+    "file": "/items/light-impact-grenade.png",
+    "source": "https://static.metaforge.app/arc-raiders/preview/20260919/ced18ad0e901b00d5da061cfdbecab1623ebef96f0a76a9d6312f1ff2f61d5d0.png",
+    "retrievedAt": "2026-12-18",
+    "providerUpdatedAt": "2026-10-09T09:06:05.083+00:00"
+  },
+  {
+    "id": "light-shield",
+    "name": "Light Shield",
+    "file": "/items/light-shield.png",
+    "source": "https://static.metaforge.app/arc-raiders/preview/20260919/69a670f5c65d3de75ade59c44b33d3809570eea1b52b79a6acb62f5947df25b8.png",
+    "retrievedAt": "2026-12-18",
+    "providerUpdatedAt": "2026-10-09T09:06:05.083+00:00"
+  },
+  {
+    "id": "lightweight-stock",
+    "name": "Lightweight Stock",
+    "file": "/items/lightweight-stock.png",
+    "source": "https://static.metaforge.app/arc-raiders/preview/20260919/a3af616e5c40dbd8b5b87471e765569578ebc78725fb8db704637896b9c0694b.png",
+    "retrievedAt": "2026-12-18",
+    "providerUpdatedAt": "2026-10-09T09:06:05.083+00:00"
+  },
+  {
+    "id": "lil-smoke-grenade",
+    "name": "Li'l Smoke Grenade",
+    "file": "/items/lil-smoke-grenade.png",
+    "source": "https://static.metaforge.app/arc-raiders/preview/20260919/4c4b65c93497bafb3edaae716017990cb52589c9b9bbebc00ecf8d5d8260cb3f.png",
+    "retrievedAt": "2026-12-18",
+    "providerUpdatedAt": "2026-10-09T09:06:05.083+00:00"
+  },
+  {
+    "id": "looting-mk-1",
+    "name": "Looting Mk. 1",
+    "file": "/items/looting-mk-1.png",
+    "source": "https://static.metaforge.app/arc-raiders/preview/20260919/8d7834c42845f1c57952e92bd77255d88a73c91d4ae2558cf189fb3e2ba541c3.png",
+    "retrievedAt": "2026-12-18",
+    "providerUpdatedAt": "2026-10-09T09:06:05.083+00:00"
+  },
+  {
+    "id": "looting-mk-2",
+    "name": "Looting Mk. 2",
+    "file": "/items/looting-mk-2.png",
+    "source": "https://static.metaforge.app/arc-raiders/preview/20260919/e582ebf209d8d98b93ebc6dadd3053c016cb13e550000e7afb2e5eb21eeb5da6.png",
+    "retrievedAt": "2026-12-18",
+    "providerUpdatedAt": "2026-10-09T09:06:05.083+00:00"
+  },
+  {
+    "id": "looting-mk-3-cautious",
+    "name": "Looting Mk. 3 (Cautious)",
+    "file": "/items/looting-mk-3-cautious.png",
+    "source": "https://static.metaforge.app/arc-raiders/preview/20260919/a00f1cb1cfbe79b43dc8f2230dd3cbc73ba75ad99bdb3635b50ac5478ed5a52c.png",
+    "retrievedAt": "2026-12-18",
+    "providerUpdatedAt": "2026-10-09T09:06:05.083+00:00"
+  },
+  {
+    "id": "looting-mk-3-safekeeper",
+    "name": "Looting Mk. 3 (Safekeeper)",
+    "file": "/items/looting-mk-3-safekeeper.png",
+    "source": "https://static.metaforge.app/arc-raiders/preview/20260919/611c3bb83f041b0785dfca6e14b429aae80c7f59688d13cec07ba9e1c8b45802.png",
+    "retrievedAt": "2026-12-18",
+    "providerUpdatedAt": "2026-10-09T09:06:05.083+00:00"
+  },
+  {
+    "id": "looting-mk-3-survivor",
+    "name": "Looting Mk. 3 (Survivor)",
+    "file": "/items/looting-mk-3-survivor.png",
+    "source": "https://static.metaforge.app/arc-raiders/preview/20260919/3d24268f3a4fd2270296d4b550bc39d5f5a2a5f4c3ac68becd0be8e81f142fa5.png",
+    "retrievedAt": "2026-12-18",
+    "providerUpdatedAt": "2026-10-09T09:06:05.083+00:00"
+  },
+  {
+    "id": "lure-grenade",
+    "name": "Lure Grenade",
+    "file": "/items/lure-grenade.png",
+    "source": "https://static.metaforge.app/arc-raiders/preview/20260919/4c403880e106a69575813cb0c8052a335704bd3034f1580ca30d93b826a8f53b.png",
+    "retrievedAt": "2026-12-18",
+    "providerUpdatedAt": "2026-10-09T09:06:05.083+00:00"
+  },
+  {
+    "id": "lure-grenade-trap",
+    "name": "Lure Grenade Trap",
+    "file": "/items/lure-grenade-trap.png",
+    "source": "https://static.metaforge.app/arc-raiders/preview/20260919/151b793720810e28494218332282e13d50d8d9763f359616687ae2e941b82a5e.png",
+    "retrievedAt": "2026-12-18",
+    "providerUpdatedAt": "2026-10-09T09:06:05.083+00:00"
+  },
+  {
+    "id": "medium-ammo",
+    "name": "Medium Ammo",
+    "file": "/items/medium-ammo.png",
+    "source": "https://static.metaforge.app/arc-raiders/preview/20260919/a900849500f527683c2bf299aa81a181420da6c57f930b6ba648c25ee7776bc9.png",
+    "retrievedAt": "2026-12-18",
+    "providerUpdatedAt": "2026-10-09T09:06:05.083+00:00"
+  },
+  {
+    "id": "medium-shield",
+    "name": "Medium Shield",
+    "file": "/items/medium-shield.png",
+    "source": "https://static.metaforge.app/arc-raiders/preview/20260919/9090000bcb5da124d410c257b3fc865f61203b34931b0bcb2b56b7fc810e6e7b.png",
+    "retrievedAt": "2026-12-18",
+    "providerUpdatedAt": "2026-10-09T09:06:05.083+00:00"
+  },
+  {
+    "id": "mountaineers-detector",
+    "name": "Mountaineer's Detector",
+    "file": "/items/mountaineers-detector.png",
+    "source": "https://static.metaforge.app/arc-raiders/preview/20261007/20f0cece52a0b6f16a28750897ed8902649bda0c51c4a19116a4afea6d83b441.png",
+    "retrievedAt": "2026-12-18",
+    "providerUpdatedAt": "2026-10-09T09:06:05.083+00:00"
+  },
+  {
+    "id": "muzzle-brake-i",
+    "name": "Muzzle Brake I",
+    "file": "/items/muzzle-brake-i.png",
+    "source": "https://static.metaforge.app/arc-raiders/preview/20260919/7ef5bc1580006d24d5eb08bbf098dc82c4c5e60247e5d20feea31f50294471aa.png",
+    "retrievedAt": "2026-12-18",
+    "providerUpdatedAt": "2026-10-10T13:53:02.568149+00:00"
+  },
+  {
+    "id": "muzzle-brake-ii",
+    "name": "Muzzle Brake II",
+    "file": "/items/muzzle-brake-ii.png",
+    "source": "https://static.metaforge.app/arc-raiders/preview/20260919/e3ce53319076513a3879386aab647eb59231401929fd27341a30ca2b918841ec.png",
+    "retrievedAt": "2026-12-18",
+    "providerUpdatedAt": "2026-10-10T13:53:02.568149+00:00"
+  },
+  {
+    "id": "muzzle-brake-iii",
+    "name": "Muzzle Brake III",
+    "file": "/items/muzzle-brake-iii.png",
+    "source": "https://static.metaforge.app/arc-raiders/preview/20260919/686a0ee2ddcfbaeaed9972fd3d8e60204b4a5fd8cd51f43d8808d69dd7af2fc9.png",
+    "retrievedAt": "2026-12-18",
+    "providerUpdatedAt": "2026-10-10T13:53:02.568149+00:00"
+  },
+  {
+    "id": "noisemaker",
+    "name": "Noisemaker",
+    "file": "/items/noisemaker.png",
+    "source": "https://static.metaforge.app/arc-raiders/preview/20260919/03f75855b5b4a68ad5d9bc3b2ea2f058b2b33bcbcb2dddb3fb3b46866bfdfa25.png",
+    "retrievedAt": "2026-12-18",
+    "providerUpdatedAt": "2026-10-10T13:53:02.568149+00:00"
+  },
+  {
+    "id": "osprey-i",
+    "name": "Osprey I",
+    "file": "/items/osprey-i.png",
+    "source": "https://static.metaforge.app/arc-raiders/preview/20260919/49875185a4588aee78100ca9c47e525183ed257ca1b4d988efc2f649e5f62e82.png",
+    "retrievedAt": "2026-12-18",
+    "providerUpdatedAt": "2026-10-10T13:53:02.568149+00:00"
+  },
+  {
+    "id": "padded-stock",
+    "name": "Padded Stock",
+    "file": "/items/padded-stock.png",
+    "source": "https://static.metaforge.app/arc-raiders/preview/20260919/0d9ddf9cc48aee1283232cc368a68c4cde522f6ac44557cf4c9adb49eaa554f0.png",
+    "retrievedAt": "2026-12-18",
+    "providerUpdatedAt": "2026-10-10T13:53:02.568149+00:00"
+  },
+  {
+    "id": "photoelectric-cloak",
+    "name": "Photoelectric Cloak",
+    "file": "/items/photoelectric-cloak.png",
+    "source": "https://static.metaforge.app/arc-raiders/preview/20260919/639d21fa0d5a93e251c286c3ad793b66e386cde43c17c58b1361a03612328a61.png",
+    "retrievedAt": "2026-12-18",
+    "providerUpdatedAt": "2026-10-09T09:06:05.083+00:00"
+  },
+  {
+    "id": "powered-descender",
+    "name": "Powered Descender",
+    "file": "/items/powered-descender.png",
+    "source": "https://static.metaforge.app/arc-raiders/icons/powered-descender.webp",
+    "retrievedAt": "2026-12-18",
+    "providerUpdatedAt": "2026-12-01T13:40:34.835448+00:00"
+  },
+  {
+    "id": "pulse-mine",
+    "name": "Pulse Mine",
+    "file": "/items/pulse-mine.png",
+    "source": "https://static.metaforge.app/arc-raiders/preview/20260919/d36042196f569ee41bdc9648e8dbd7b4ec3f8113cc7657141165fd4a3d31ddf0.png",
+    "retrievedAt": "2026-12-18",
+    "providerUpdatedAt": "2026-10-10T13:53:02.568149+00:00"
+  },
+  {
+    "id": "rascal",
+    "name": "Rascal",
+    "file": "/items/rascal.png",
+    "source": "https://static.metaforge.app/arc-raiders/preview/20260919/0aabb8da784330210cdc35fd3e081f52e12790eb6ebfb2a1ddd1c94ff7e315fe.png",
+    "retrievedAt": "2026-12-18",
+    "providerUpdatedAt": "2026-10-10T13:53:02.568149+00:00"
+  },
+  {
+    "id": "rattler-i",
+    "name": "Rattler I",
+    "file": "/items/rattler-i.png",
+    "source": "https://static.metaforge.app/arc-raiders/preview/20260919/5a37f4b6b837f6d209a911e1fca050ec11e41b0da36830aac458e7a98443746d.png",
+    "retrievedAt": "2026-12-18",
+    "providerUpdatedAt": "2026-10-10T13:53:02.568149+00:00"
+  },
+  {
+    "id": "recorder",
+    "name": "Recorder",
+    "file": "/items/recorder.png",
+    "source": "https://static.metaforge.app/arc-raiders/preview/20260919/ff0307a11680e2a9b11e19bd076bb633a184b1eeb888eb9eaffa8468931229bc.png",
+    "retrievedAt": "2026-12-18",
+    "providerUpdatedAt": "2026-10-09T09:06:05.083+00:00"
+  },
+  {
+    "id": "red-light-stick",
+    "name": "Red Light Stick",
+    "file": "/items/red-light-stick.png",
+    "source": "https://static.metaforge.app/arc-raiders/preview/20260919/8c893eebbe2ebf4900665c433f601f3be83c285a65ee819905a71a07579c3280.png",
+    "retrievedAt": "2026-12-18",
+    "providerUpdatedAt": "2026-10-10T13:53:02.568149+00:00"
+  },
+  {
+    "id": "remote-raider-flare",
+    "name": "Remote Raider Flare",
+    "file": "/items/remote-raider-flare.png",
+    "source": "https://static.metaforge.app/arc-raiders/preview/20260919/05dfecbd9531d3cb12ff76726e0f0876e653b801ec411db48aa32d27aa214176.png",
+    "retrievedAt": "2026-12-18",
+    "providerUpdatedAt": "2026-10-09T09:06:05.083+00:00"
+  },
+  {
+    "id": "renegade-i",
+    "name": "Renegade I",
+    "file": "/items/renegade-i.png",
+    "source": "https://static.metaforge.app/arc-raiders/preview/20260919/b5e14eb05a013525e57114ccaf7e1d0a0248b10eec866e36965df7376350a7eb.png",
+    "retrievedAt": "2026-12-18",
+    "providerUpdatedAt": "2026-10-10T13:53:02.568149+00:00"
+  },
+  {
+    "id": "seeker-grenade",
+    "name": "Seeker Grenade",
+    "file": "/items/seeker-grenade.png",
+    "source": "https://static.metaforge.app/arc-raiders/preview/20260919/336cef5ecc82b2f0a3f51e4bcd554a52cf2e8c9627b6a7a9726d5deb18716575.png",
+    "retrievedAt": "2026-12-18",
+    "providerUpdatedAt": "2026-10-10T13:53:02.568149+00:00"
+  },
+  {
+    "id": "shaker",
+    "name": "Shaker",
+    "file": "/items/shaker.png",
+    "source": "https://static.metaforge.app/arc-raiders/preview/20260919/0e4100a95db406161e1b898af9caa221305e82e6260c79c7b183202602b57879.png",
+    "retrievedAt": "2026-12-18",
+    "providerUpdatedAt": "2026-10-09T13:13:58.52194+00:00"
+  },
+  {
+    "id": "shield-recharger",
+    "name": "Shield Recharger",
+    "file": "/items/shield-recharger.png",
+    "source": "https://static.metaforge.app/arc-raiders/preview/20260919/c7a1e1a11f54a48b5ac90625d1c765a3129c4272f27e2784565a82976cc6f6c9.png",
+    "retrievedAt": "2026-12-18",
+    "providerUpdatedAt": "2026-10-10T13:53:02.568149+00:00"
+  },
+  {
+    "id": "shotgun-ammo",
+    "name": "Shotgun Ammo",
+    "file": "/items/shotgun-ammo.png",
+    "source": "https://static.metaforge.app/arc-raiders/preview/20260919/59ddc33962a91be44f8bcece80aa24dea68115606b3f0a9194556ac21212bbc4.png",
+    "retrievedAt": "2026-12-18",
+    "providerUpdatedAt": "2026-10-09T09:06:05.083+00:00"
+  },
+  {
+    "id": "shotgun-choke-i",
+    "name": "Shotgun Choke I",
+    "file": "/items/shotgun-choke-i.png",
+    "source": "https://static.metaforge.app/arc-raiders/preview/20260919/3df0fadfce281338c8bdf63d89caae4f603292257849cfc32486750f30957617.png",
+    "retrievedAt": "2026-12-18",
+    "providerUpdatedAt": "2026-10-09T09:06:05.083+00:00"
+  },
+  {
+    "id": "shotgun-choke-ii",
+    "name": "Shotgun Choke II",
+    "file": "/items/shotgun-choke-ii.png",
+    "source": "https://static.metaforge.app/arc-raiders/preview/20260919/93a51965b523f0599e50ab631e220b2961065f9fc5252483acc0fb9959c3bc65.png",
+    "retrievedAt": "2026-12-18",
+    "providerUpdatedAt": "2026-10-09T09:06:05.083+00:00"
+  },
+  {
+    "id": "shotgun-choke-iii",
+    "name": "Shotgun Choke III",
+    "file": "/items/shotgun-choke-iii.png",
+    "source": "https://static.metaforge.app/arc-raiders/preview/20260919/b965b92d3fda34264be42e0b565bab4a3c823ec13b9f23801f94851edde880c3.png",
+    "retrievedAt": "2026-12-18",
+    "providerUpdatedAt": "2026-10-09T09:06:05.083+00:00"
+  },
+  {
+    "id": "shotgun-silencer",
+    "name": "Shotgun Silencer",
+    "file": "/items/shotgun-silencer.png",
+    "source": "https://static.metaforge.app/arc-raiders/preview/20260919/4fefc79ca6e661f11222d62d7fb66658d25398e0b8adbe9fbe97ca94fa987737.png",
+    "retrievedAt": "2026-12-18",
+    "providerUpdatedAt": "2026-10-10T13:53:02.568149+00:00"
+  },
+  {
+    "id": "showstopper",
+    "name": "Showstopper",
+    "file": "/items/showstopper.png",
+    "source": "https://static.metaforge.app/arc-raiders/preview/20260919/1eff7156ed2d249410b310dc0bee59917ced50e41db9adaba18ea0a84414e755.png",
+    "retrievedAt": "2026-12-18",
+    "providerUpdatedAt": "2026-12-08T19:40:25.50315+00:00"
+  },
+  {
+    "id": "shrapnel-grenade",
+    "name": "Shrapnel Grenade",
+    "file": "/items/shrapnel-grenade.png",
+    "source": "https://static.metaforge.app/arc-raiders/preview/20260919/04670c0362ee114e92db93e6cd99ab0cc7f66b74cbd882ce462af7265cdddeef.png",
+    "retrievedAt": "2026-12-18",
+    "providerUpdatedAt": "2026-10-09T09:06:05.083+00:00"
+  },
+  {
+    "id": "silencer-i",
+    "name": "Silencer I",
+    "file": "/items/silencer-i.png",
+    "source": "https://static.metaforge.app/arc-raiders/preview/20260919/3de4387123e8094140ebb2db9373c71c07b2afa52a3711d10958fe23d4fc7153.png",
+    "retrievedAt": "2026-12-18",
+    "providerUpdatedAt": "2026-10-09T09:06:05.083+00:00"
+  },
+  {
+    "id": "silencer-ii",
+    "name": "Silencer II",
+    "file": "/items/silencer-ii.png",
+    "source": "https://static.metaforge.app/arc-raiders/preview/20260919/3ef02e9b50b103ef4fab56063981ce8beb6b4748cafb3f87fa637fc1ea811a1c.png",
+    "retrievedAt": "2026-12-18",
+    "providerUpdatedAt": "2026-10-09T09:06:05.083+00:00"
+  },
+  {
+    "id": "silencer-iii",
+    "name": "Silencer III",
+    "file": "/items/silencer-iii.png",
+    "source": "https://static.metaforge.app/arc-raiders/preview/20260919/5f484dd445b1b1a444522a5b4754d8f7f230d4408dca72f480c9468682859b9d.png",
+    "retrievedAt": "2026-12-18",
+    "providerUpdatedAt": "2026-10-09T09:06:05.083+00:00"
+  },
+  {
+    "id": "smoke-grenade",
+    "name": "Smoke Grenade",
+    "file": "/items/smoke-grenade.png",
+    "source": "https://static.metaforge.app/arc-raiders/preview/20260919/81b720e276f139362d59b6ffa79fc4470634a4d36662772b4dff421ca6d30719.png",
+    "retrievedAt": "2026-12-18",
+    "providerUpdatedAt": "2026-10-09T09:06:05.083+00:00"
+  },
+  {
+    "id": "laser-trap-smoke-recipe",
+    "name": "Smoke Grenade Trap",
+    "file": "/items/laser-trap-smoke-recipe.png",
+    "source": "https://static.metaforge.app/arc-raiders/preview/20260919/fcb29d93dcef8ee35f79dfa3453e00212339002a26081284a2526b0841d1ecab.png",
+    "retrievedAt": "2026-12-18",
+    "providerUpdatedAt": "2026-10-09T09:06:05.083+00:00"
+  },
+  {
+    "id": "snap-blast-grenade",
+    "name": "Snap Blast Grenade",
+    "file": "/items/snap-blast-grenade.png",
+    "source": "https://static.metaforge.app/arc-raiders/preview/20260919/9b9e391f487918f4e189a378de15669b4e0ce4bb982acac55b230e1ccf40b92c.png",
+    "retrievedAt": "2026-12-18",
+    "providerUpdatedAt": "2026-10-09T09:06:05.083+00:00"
+  },
+  {
+    "id": "snap-hook",
+    "name": "Snap Hook",
+    "file": "/items/snap-hook.png",
+    "source": "https://static.metaforge.app/arc-raiders/preview/20260919/47b3fca0293a250f1ea89bc67025a2378f74e015fcf7ad6a4b781182f225e0ea.png",
+    "retrievedAt": "2026-12-18",
+    "providerUpdatedAt": "2026-11-18T08:25:27.782981+00:00"
+  },
+  {
+    "id": "stable-stock-i",
+    "name": "Stable Stock I",
+    "file": "/items/stable-stock-i.png",
+    "source": "https://static.metaforge.app/arc-raiders/preview/20260919/bf206d74bba78cbe7e4739fe9827f1831cb22ddb1de267bbd6e8ae60c9f972d6.png",
+    "retrievedAt": "2026-12-18",
+    "providerUpdatedAt": "2026-10-09T09:06:05.083+00:00"
+  },
+  {
+    "id": "stable-stock-ii",
+    "name": "Stable Stock II",
+    "file": "/items/stable-stock-ii.png",
+    "source": "https://static.metaforge.app/arc-raiders/preview/20260919/9aa1618879abe135929039f107cae63ab73dd4cad10089e829c5b83b7bce15c9.png",
+    "retrievedAt": "2026-12-18",
+    "providerUpdatedAt": "2026-10-09T09:06:05.083+00:00"
+  },
+  {
+    "id": "stable-stock-iii",
+    "name": "Stable Stock III",
+    "file": "/items/stable-stock-iii.png",
+    "source": "https://static.metaforge.app/arc-raiders/preview/20260919/b898b53324aeafe90c32c522f175ccc9f3ef98c6cbe8a5ecab1eeaa87554730f.png",
+    "retrievedAt": "2026-12-18",
+    "providerUpdatedAt": "2026-10-09T09:06:05.083+00:00"
+  },
+  {
+    "id": "sterilized-bandage",
+    "name": "Sterilized Bandage",
+    "file": "/items/sterilized-bandage.png",
+    "source": "https://static.metaforge.app/arc-raiders/preview/20260919/351ae673886bcb208d2b73344ecffade9e42b3234de6148bb09b09c851bc026b.png",
+    "retrievedAt": "2026-12-18",
+    "providerUpdatedAt": "2026-10-09T09:06:05.083+00:00"
+  },
+  {
+    "id": "stiletto",
+    "name": "Stiletto I",
+    "file": "/items/stiletto.png",
+    "source": "https://static.metaforge.app/arc-raiders/preview/20261007/0891b5311e82585b17e35964b36e500d9f877c504d242decc0b51132a1e6cde3.png",
+    "retrievedAt": "2026-12-18",
+    "providerUpdatedAt": "2026-11-18T08:25:27.782981+00:00"
+  },
+  {
+    "id": "stitcher-i",
+    "name": "Stitcher I",
+    "file": "/items/stitcher-i.png",
+    "source": "https://static.metaforge.app/arc-raiders/preview/20260919/f3426ccf14570cd8823771e669ad08dc3650e4464b51bf4a6071d6a1f3a2fada.png",
+    "retrievedAt": "2026-12-18",
+    "providerUpdatedAt": "2026-10-10T13:53:02.568149+00:00"
+  },
+  {
+    "id": "surge-coil",
+    "name": "Surge Coil",
+    "file": "/items/surge-coil.png",
+    "source": "https://static.metaforge.app/arc-raiders/preview/20260919/8d3eb5bd13f02e1bf83416336d5e7bef5b8523cb157927eefceca758c5e9f51a.png",
+    "retrievedAt": "2026-12-18",
+    "providerUpdatedAt": "2026-12-08T19:40:25.50315+00:00"
+  },
+  {
+    "id": "surge-shield-recharger",
+    "name": "Surge Shield Recharger",
+    "file": "/items/surge-shield-recharger.png",
+    "source": "https://static.metaforge.app/arc-raiders/preview/20260919/477345cf41f6fcddf7e8d8de18bf0cf4cf4eca3d73a41030b995ed3f38d6fb36.png",
+    "retrievedAt": "2026-12-18",
+    "providerUpdatedAt": "2026-10-09T09:06:05.083+00:00"
+  },
+  {
+    "id": "tactical-mk-1",
+    "name": "Tactical Mk. 1",
+    "file": "/items/tactical-mk-1.png",
+    "source": "https://static.metaforge.app/arc-raiders/preview/20260919/c21464b72f80d0da4a0e75f2d4d0e67ba13437661e9b9b87c946256adc71c10a.png",
+    "retrievedAt": "2026-12-18",
+    "providerUpdatedAt": "2026-10-09T09:06:05.083+00:00"
+  },
+  {
+    "id": "tactical-mk-2",
+    "name": "Tactical Mk. 2",
+    "file": "/items/tactical-mk-2.png",
+    "source": "https://static.metaforge.app/arc-raiders/preview/20260919/93daa92420665aade905500bab42cb7d84774f365131ac1e60e523294a3c8c74.png",
+    "retrievedAt": "2026-12-18",
+    "providerUpdatedAt": "2026-10-09T09:06:05.083+00:00"
+  },
+  {
+    "id": "tactical-mk3-defensive",
+    "name": "Tactical Mk. 3 (Defensive)",
+    "file": "/items/tactical-mk3-defensive.png",
+    "source": "https://static.metaforge.app/arc-raiders/preview/20260919/0515fecc6dfbb04c6f1d7b43f7afbcd2d47d9e3b00575c7dc5514d4bbb4e71be.png",
+    "retrievedAt": "2026-12-18",
+    "providerUpdatedAt": "2026-10-09T09:06:05.083+00:00"
+  },
+  {
+    "id": "tactical-mk-3-healing",
+    "name": "Tactical Mk. 3 (Healing)",
+    "file": "/items/tactical-mk-3-healing.png",
+    "source": "https://static.metaforge.app/arc-raiders/preview/20260919/e6971c65fcfbdff43cc9008bd507c37d5dfd3c5f93ea360c7ea8f8f6391eb3be.png",
+    "retrievedAt": "2026-12-18",
+    "providerUpdatedAt": "2026-10-09T09:06:05.083+00:00"
+  },
+  {
+    "id": "tactical-mk-3-revival",
+    "name": "Tactical Mk. 3 (Revival)",
+    "file": "/items/tactical-mk-3-revival.png",
+    "source": "https://static.metaforge.app/arc-raiders/preview/20260919/09979fa9a2505e367c5d5e568a2cee6b24b7ff94141b93ebb411dbc465598101.png",
+    "retrievedAt": "2026-12-18",
+    "providerUpdatedAt": "2026-10-09T09:06:05.083+00:00"
+  },
+  {
+    "id": "tactical-mk-3-smoke",
+    "name": "Tactical Mk. 3 (Smoke)",
+    "file": "/items/tactical-mk-3-smoke.png",
+    "source": "https://static.metaforge.app/arc-raiders/preview/20260919/ae0d6b3a3f145d88622835abf56bb5eb2ea21043348f1b89225f8f0507ad9a3e.png",
+    "retrievedAt": "2026-12-18",
+    "providerUpdatedAt": "2026-10-09T09:06:05.083+00:00"
+  },
+  {
+    "id": "tagging-grenade",
+    "name": "Tagging Grenade",
+    "file": "/items/tagging-grenade.png",
+    "source": "https://static.metaforge.app/arc-raiders/preview/20260919/4a3ce0cbe8fe87cf44cd051e675901a17af99ea46231fd15ac5bb485d264632d.png",
+    "retrievedAt": "2026-12-18",
+    "providerUpdatedAt": "2026-10-09T09:06:05.083+00:00"
+  },
+  {
+    "id": "tempest-i",
+    "name": "Tempest I",
+    "file": "/items/tempest-i.png",
+    "source": "https://static.metaforge.app/arc-raiders/preview/20260919/51f180b2f6cb06bd5fca1aafb988e065a31a950b1cb9e8e7cf074ba26ca9fa35.png",
+    "retrievedAt": "2026-12-18",
+    "providerUpdatedAt": "2026-10-10T13:53:02.568149+00:00"
+  },
+  {
+    "id": "tether-launcher",
+    "name": "Tether Launcher",
+    "file": "/items/tether-launcher.png",
+    "source": "https://static.metaforge.app/arc-raiders/preview/20261007/5def7b673b3f19c1259480bbd5fa601bcc25e31d6f3c33400b493cf2423c7f11.png",
+    "retrievedAt": "2026-12-18",
+    "providerUpdatedAt": "2026-10-10T13:53:02.568149+00:00"
+  },
+  {
+    "id": "torrente-i",
+    "name": "Torrente I",
+    "file": "/items/torrente-i.png",
+    "source": "https://static.metaforge.app/arc-raiders/preview/20260919/f7e3ca5bd3de28e12b6f23219076ade2887e09404ee1b3791fcf1c08fdda9e0b.png",
+    "retrievedAt": "2026-12-18",
+    "providerUpdatedAt": "2026-10-10T13:53:02.568149+00:00"
+  },
+  {
+    "id": "trailblazer-grenade",
+    "name": "Trailblazer",
+    "file": "/items/trailblazer-grenade.png",
+    "source": "https://static.metaforge.app/arc-raiders/preview/20260919/6d3a90c234d0786b4266c9aafab334af98e7fe995d504d9e6566adab25c4bda7.png",
+    "retrievedAt": "2026-12-18",
+    "providerUpdatedAt": "2026-10-10T13:53:02.568149+00:00"
+  },
+  {
+    "id": "trigger-nade",
+    "name": "Trigger 'Nade",
+    "file": "/items/trigger-nade.png",
+    "source": "https://static.metaforge.app/arc-raiders/preview/20260919/d0a7d586ba65a83857a075ab8bccbeaaa682b14b9366e2eef2965fc418f01984.png",
+    "retrievedAt": "2026-12-18",
+    "providerUpdatedAt": "2026-10-09T09:06:05.083+00:00"
+  },
+  {
+    "id": "venator-i",
+    "name": "Venator I",
+    "file": "/items/venator-i.png",
+    "source": "https://static.metaforge.app/arc-raiders/preview/20260919/096ed6dc7e583d2bdea0a27c04143716ca411a379a79b03e7a5b709618cbdc20.png",
+    "retrievedAt": "2026-12-18",
+    "providerUpdatedAt": "2026-10-10T13:53:02.568149+00:00"
+  },
+  {
+    "id": "vertical-grip-i",
+    "name": "Vertical Grip I",
+    "file": "/items/vertical-grip-i.png",
+    "source": "https://static.metaforge.app/arc-raiders/preview/20260919/37453e97a432ee7f0b011a7e214f9a1bcc9759fd2ebd22cf97a09588717c696a.png",
+    "retrievedAt": "2026-12-18",
+    "providerUpdatedAt": "2026-10-09T09:06:05.083+00:00"
+  },
+  {
+    "id": "vertical-grip-ii",
+    "name": "Vertical Grip II",
+    "file": "/items/vertical-grip-ii.png",
+    "source": "https://static.metaforge.app/arc-raiders/preview/20260919/030c1af748f7e628893a095f76a675df22bda11f53f5d5744a45b65601dca262.png",
+    "retrievedAt": "2026-12-18",
+    "providerUpdatedAt": "2026-10-09T09:06:05.083+00:00"
+  },
+  {
+    "id": "vertical-grip-iii",
+    "name": "Vertical Grip III",
+    "file": "/items/vertical-grip-iii.png",
+    "source": "https://static.metaforge.app/arc-raiders/preview/20260919/c1d998cab906f28edb22f22198faa731e89e3b7cb0ec2b739d034e7eee297ec7.png",
+    "retrievedAt": "2026-12-18",
+    "providerUpdatedAt": "2026-10-10T13:53:02.568149+00:00"
+  },
+  {
+    "id": "vita-shot",
+    "name": "Vita Shot",
+    "file": "/items/vita-shot.png",
+    "source": "https://static.metaforge.app/arc-raiders/preview/20260919/1844ef6c22fc27909cd5ccc4e5b3ec411b6e49098c6a32043aa585e9548b562f.png",
+    "retrievedAt": "2026-12-18",
+    "providerUpdatedAt": "2026-10-09T09:06:05.083+00:00"
+  },
+  {
+    "id": "vita-spray",
+    "name": "Vita Spray",
+    "file": "/items/vita-spray.png",
+    "source": "https://static.metaforge.app/arc-raiders/preview/20260919/0f36b9acf8cb90ab29bbc3cc360bacbf3d6577dca0b093797b42f324ecd0f71a.png",
+    "retrievedAt": "2026-12-18",
+    "providerUpdatedAt": "2026-10-10T13:53:02.568149+00:00"
+  },
+  {
+    "id": "vulcano-i",
+    "name": "Vulcano I",
+    "file": "/items/vulcano-i.png",
+    "source": "https://static.metaforge.app/arc-raiders/preview/20260919/a166927f097577535968c08df9db2dda5b6142133afcf75cbb0d90af16b9a646.png",
+    "retrievedAt": "2026-12-18",
+    "providerUpdatedAt": "2026-10-10T13:53:02.568149+00:00"
+  },
+  {
+    "id": "white-flag",
+    "name": "White Flag",
+    "file": "/items/white-flag.png",
+    "source": "https://static.metaforge.app/arc-raiders/preview/20260919/16febcfdfb27c60df2d593d5ef03f1a41eacf31fd85bb8235f733d0f808abccc.png",
+    "retrievedAt": "2026-12-18",
+    "providerUpdatedAt": "2026-10-09T09:06:05.083+00:00"
+  },
+  {
+    "id": "wolfpack",
+    "name": "Wolfpack",
+    "file": "/items/wolfpack.png",
+    "source": "https://static.metaforge.app/arc-raiders/preview/20260919/5049f52ab01f27e18bc938a171317b4ee69173612968aa43b914e90665b2a275.png",
+    "retrievedAt": "2026-12-18",
+    "providerUpdatedAt": "2026-10-10T13:53:02.568149+00:00"
+  },
+  {
+    "id": "yank-grenade",
+    "name": "Yank Grenade",
+    "file": "/items/yank-grenade.png",
+    "source": "https://static.metaforge.app/arc-raiders/preview/20261007/8af78aa24623b08d33f96fc730974ffb88b5dcc8d0ce087b6e01cf3393283d78.png",
+    "retrievedAt": "2026-12-18",
+    "providerUpdatedAt": "2026-10-10T13:53:02.568149+00:00"
+  },
+  {
+    "id": "yellow-light-stick",
+    "name": "Yellow Light Stick",
+    "file": "/items/yellow-light-stick.png",
+    "source": "https://static.metaforge.app/arc-raiders/preview/20260919/57070f06e3814e72e7a47695f5b193501bca7c2193471b17518536ec2bfc1e0f.png",
+    "retrievedAt": "2026-12-18",
+    "providerUpdatedAt": "2026-10-10T13:53:02.568149+00:00"
+  },
+  {
+    "id": "zipline",
+    "name": "Zipline",
+    "file": "/items/zipline.png",
+    "source": "https://static.metaforge.app/arc-raiders/preview/20260919/2676ef459d89de8b603111c30c7574d64623aeaa78571b3f6b8e77f476a45d81.png",
+    "retrievedAt": "2026-12-18",
+    "providerUpdatedAt": "2026-10-09T09:06:05.083+00:00"
+  }
+]

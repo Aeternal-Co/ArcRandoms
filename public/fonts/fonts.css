@@ -1,0 +1,17 @@
+/* Local font aliases. Unmodified upstream binaries; SIL Open Font License 1.1.
+   See Inter-LICENSE.txt and RobotoCondensed-LICENSE.txt in this directory. */
+@font-face {
+  font-family: 'Arc Sans';
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url('/fonts/ArcSans.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'Arc Display';
+  font-style: normal;
+  font-weight: 400 800;
+  font-display: swap;
+  src: url('/fonts/ArcDisplay.woff2') format('woff2');
+}
