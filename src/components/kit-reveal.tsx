@@ -17,13 +17,13 @@ import {
 } from '@/lib/reveal';
 
 export function KitReveal({ loadout, onComplete }: { loadout: Loadout; onComplete: () => void }) {
-  const { items, tone } = useApp();
+  const { items, spinAudio, landedAudio } = useApp();
   const [catalog] = useState(items);
   const [landedCount, setLandedCount] = useState(0);
-  const latest = useRef({ tone, onComplete });
+  const latest = useRef({ landedAudio, onComplete });
   useEffect(() => {
-    latest.current = { tone, onComplete };
-  }, [tone, onComplete]);
+    latest.current = { landedAudio, onComplete };
+  }, [landedAudio, onComplete]);
   const selections = getVisibleReveals(loadout, catalog);
   const total = selections.length;
   useEffect(() => {
@@ -38,11 +38,14 @@ export function KitReveal({ loadout, onComplete }: { loadout: Loadout; onComplet
       return;
     }
     media.addEventListener('change', finish);
+    const stopSound = spinAudio(total);
     const timers = Array.from({ length: total }, (_, index) =>
       setTimeout(
         () => {
           setLandedCount(index + 1);
-          latest.current.tone();
+          latest.current.landedAudio(
+            catalog.find((item) => item.id === selections[index].itemId)?.rarity,
+          );
         },
         CASE_SPIN_MS + index * CASE_STAGGER_MS,
       ),
@@ -50,9 +53,10 @@ export function KitReveal({ loadout, onComplete }: { loadout: Loadout; onComplet
     timers.push(setTimeout(finish, CASE_SPIN_MS + (total - 1) * CASE_STAGGER_MS + CASE_HOLD_MS));
     return () => {
       timers.forEach(clearTimeout);
+      stopSound();
       media.removeEventListener('change', finish);
     };
-  }, [total]);
+  }, [total, spinAudio]);
   if (!total) return null;
   const style = {
     '--case-duration': `${CASE_SPIN_MS}ms`,

@@ -33,6 +33,7 @@ export interface LoadoutEntry {
 export interface Loadout {
   entries: LoadoutEntry[];
   generatedAt: string;
+  mode?: 'true-randomizer';
   tier?: KitTier;
   reveals?: RevealSelection[];
 }
@@ -65,13 +66,21 @@ export interface PresetSlot {
 export interface RandomizerPreset {
   slots: PresetSlot[];
 }
+export interface CustomRandomizerDraft {
+  data: RandomizerPreset;
+  name: string;
+  savedId?: string;
+}
 export interface KitPool {
-  category: Category;
+  category: Category | 'random';
+  label?: string;
   itemIds: string[];
   min: number;
   max: number;
   quantityCaps?: Record<string, number>;
   quantityRanges?: Record<string, { min: number; max: number }>;
+  /** Relative selection weights. Omitted items weigh 1; zero disables an item. */
+  itemWeights?: Record<string, number>;
   isDefault?: boolean;
 }
 export interface AttachmentPolicy {

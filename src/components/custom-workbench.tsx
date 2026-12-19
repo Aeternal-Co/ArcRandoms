@@ -1,24 +1,14 @@
 ﻿'use client';
 import { useEffect, useState } from 'react';
-import {
-  Plus,
-  X,
-  Search,
-  SlidersHorizontal,
-  Dice5,
-  Trash2,
-  RotateCcw,
-  Info,
-  Download,
-} from 'lucide-react';
-import { generateCustom } from '@/lib/engine';
-import { CATALOG, isRandomItemEligible } from '@/lib/catalog';
-import { presetSchema, savedRecordsSchema } from '@/lib/validation';
-import type { Category, Loadout, RandomizerPreset, PresetSlot, SavedRecord } from '@/lib/types';
+import { useRouter } from 'next/navigation';
+import { Plus, X, Search, SlidersHorizontal, Dice5, Trash2, Info } from 'lucide-react';
+import { isRandomItemEligible } from '@/lib/catalog';
+import { presetSchema, savedRecordsSchema, validateCatalogReferences } from '@/lib/validation';
+import { CUSTOM_RANDOMIZER_DRAFT_KEY, reviewedPreset } from '@/lib/custom-randomizer';
+import { canEquipAttachment } from '@/lib/weapon-attachments';
+import type { Category, RandomizerPreset, PresetSlot, SavedRecord } from '@/lib/types';
 import { useApp } from './app-provider';
-import { Equipment } from './equipment';
 import { SavePanel } from './save-panel';
-import { KitReveal } from './kit-reveal';
 
 const categories: Category[] = [
   'weapon',
@@ -42,48 +32,34 @@ const categoryLabels: Record<Category, string> = {
 };
 const bounded = (value: string) =>
   Number.isFinite(Number(value)) ? Math.max(1, Math.min(999, Math.floor(Number(value)))) : 1;
-const excludedId = (id: string) => {
-  const item = CATALOG.find((candidate) => candidate.id === id);
-  return item ? !isRandomItemEligible(item) : /^hullcracker(?:-|$)/i.test(id);
-};
-function reviewedPreset(preset: RandomizerPreset): RandomizerPreset {
-  return {
-    slots: preset.slots.map((slot) => ({
-      ...slot,
-      pool: slot.pool.filter((id) => !excludedId(id)),
-      ...(slot.fixedItemId && excludedId(slot.fixedItemId) ? { fixedItemId: undefined } : {}),
-    })),
-  };
-}
-function exportResult(result: Loadout) {
-  const url = URL.createObjectURL(
-    new Blob([JSON.stringify(result, null, 2)], { type: 'application/json' }),
-  );
-  const link = document.createElement('a');
-  link.href = url;
-  link.download = 'arc-randoms-result.json';
-  link.click();
-  setTimeout(() => URL.revokeObjectURL(url), 1000);
-}
 
-export function CustomWorkbench() {
-  const { items, tone } = useApp();
+export function CustomWorkbench({ editId }: { editId?: string }) {
+  const {
+    items,
+    catalogLoading,
+    customRandomizer,
+    setCustomRandomizer,
+    customEditorRequest,
+    prepareRoll,
+  } = useApp();
+  const router = useRouter();
   const eligibleItems = items.filter(isRandomItemEligible);
   const [category, setCategory] = useState<Category>('weapon');
   const [preset, setPreset] = useState<RandomizerPreset>({ slots: [] });
-  const [result, setResult] = useState<Loadout | null>(null);
-  const [revealing, setRevealing] = useState(false);
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
   const [hydrated, setHydrated] = useState(false);
   const [loading, setLoading] = useState(false);
-  const [editing, setEditing] = useState<SavedRecord | null>(null);
+  const [editing, setEditing] = useState<Pick<SavedRecord, 'id' | 'name'> | null>(null);
   const [expanded, setExpanded] = useState<string | null>(null);
   const [search, setSearch] = useState('');
 
   useEffect(() => {
-    const editingId = new URLSearchParams(window.location.search).get('edit');
+    const editingId = editId;
     const abort = new AbortController();
+    setHydrated(false);
+    setLoading(false);
+    setError('');
     if (editingId) {
       setLoading(true);
       fetch('/api/saved?kind=preset', { signal: abort.signal })
@@ -109,8 +85,15 @@ export function CustomWorkbench() {
           }
         });
     } else {
+      if (customRandomizer) {
+        setPreset(reviewedPreset(customRandomizer.data));
+        if (customRandomizer.savedId)
+          setEditing({ id: customRandomizer.savedId, name: customRandomizer.name });
+        setHydrated(true);
+        return () => abort.abort();
+      }
       try {
-        const draft = localStorage.getItem('arc-randomizer-draft');
+        const draft = localStorage.getItem(CUSTOM_RANDOMIZER_DRAFT_KEY);
         if (draft) {
           const parsed = presetSchema.safeParse(JSON.parse(draft));
           if (parsed.success) setPreset(reviewedPreset(parsed.data));
@@ -121,15 +104,21 @@ export function CustomWorkbench() {
       setHydrated(true);
     }
     return () => abort.abort();
-  }, []);
+  }, [editId, customEditorRequest]);
   useEffect(() => {
-    if (hydrated)
+    if (hydrated) {
+      setCustomRandomizer({
+        data: preset,
+        name: editing?.name ?? 'Custom Randomizer',
+        savedId: editing?.id,
+      });
       try {
-        localStorage.setItem('arc-randomizer-draft', JSON.stringify(preset));
+        localStorage.setItem(CUSTOM_RANDOMIZER_DRAFT_KEY, JSON.stringify(preset));
       } catch {
         /* Guest randomization works without browser storage. */
       }
-  }, [preset, hydrated]);
+    }
+  }, [preset, hydrated, editing?.id, editing?.name, setCustomRandomizer]);
 
   function addSlot(cat: Category) {
     const slot: PresetSlot = {
@@ -144,29 +133,30 @@ export function CustomWorkbench() {
     setPreset((current) => ({ slots: [...current.slots, slot].slice(0, 64) }));
     setExpanded(slot.id);
     setSearch('');
-    setResult(null);
-    setRevealing(false);
   }
   function patchSlot(id: string, patch: Partial<PresetSlot>) {
     setPreset((current) => ({
       slots: current.slots.map((slot) => (slot.id === id ? { ...slot, ...patch } : slot)),
     }));
-    setResult(null);
-    setRevealing(false);
     setError('');
   }
-  function roll() {
+  function createRandomizer() {
     setError('');
     try {
-      setResult(generateCustom(preset, items));
-      setRevealing(!window.matchMedia('(prefers-reduced-motion: reduce)').matches);
-      tone();
-      setNotice('Your randomizer generated a new result.');
+      const data = presetSchema.parse(preset);
+      validateCatalogReferences('preset', data, items);
+      setCustomRandomizer({
+        data,
+        name: editing?.name ?? 'Custom Randomizer',
+        savedId: editing?.id,
+      });
+      prepareRoll('/custom/roll');
+      router.push('/custom/roll');
     } catch (error) {
       setError(
         error instanceof Error
           ? error.message
-          : 'Unable to generate this randomizer. Check its pools and ranges.',
+          : 'Unable to create this randomizer. Check its pools and ranges.',
       );
     }
   }
@@ -196,7 +186,7 @@ export function CustomWorkbench() {
       <span className="sr-only" role="status">
         {notice}
       </span>
-      <div className="workbench-layout">
+      <div className="workbench-layout custom-editor-layout">
         <div className="workbench-editor">
           <section className="editor-panel">
             <div className="panel-heading">
@@ -207,8 +197,6 @@ export function CustomWorkbench() {
                 disabled={!preset.slots.length || loading}
                 onClick={() => {
                   setPreset({ slots: [] });
-                  setResult(null);
-                  setRevealing(false);
                   setNotice('Randomizer cleared.');
                 }}
               >
@@ -268,6 +256,13 @@ export function CustomWorkbench() {
             )}
             {preset.slots.map((slot, index) => {
               const poolItems = eligibleItems.filter((item) => item.category === slot.category);
+              const weaponIds = slot.fixedItemId ? [slot.fixedItemId] : slot.pool;
+              const weapons = poolItems.filter((item) => weaponIds.includes(item.id));
+              const compatibleAttachments = eligibleItems.filter(
+                (item) =>
+                  item.category === 'attachment' &&
+                  weapons.some((weapon) => canEquipAttachment(weapon, item)),
+              );
               const visibleItems = poolItems.filter((item) =>
                 `${item.name} ${item.rarity}`.toLowerCase().includes(search.toLowerCase()),
               );
@@ -293,8 +288,6 @@ export function CustomWorkbench() {
                         setPreset((current) => ({
                           slots: current.slots.filter((candidate) => candidate.id !== slot.id),
                         }));
-                        setResult(null);
-                        setRevealing(false);
                       }}
                     >
                       <X size={15} />
@@ -426,28 +419,36 @@ export function CustomWorkbench() {
                             </label>
                           </div>
                           <details className="attachment-picker">
-                            <summary>Fixed attachments ({slot.attachments?.length ?? 0})</summary>
+                            <summary>
+                              Fixed attachments (
+                              {
+                                compatibleAttachments.filter((item) =>
+                                  slot.attachments?.includes(item.id),
+                                ).length
+                              }
+                              )
+                            </summary>
+                            <p className="field-help">
+                              Attachments apply only to compatible weapons, with one per slot. The
+                              first compatible selection for each slot is used.
+                            </p>
                             <div className="check-list">
-                              {eligibleItems
-                                .filter((item) => item.category === 'attachment')
-                                .map((item) => (
-                                  <label key={item.id}>
-                                    <input
-                                      type="checkbox"
-                                      checked={slot.attachments?.includes(item.id) ?? false}
-                                      onChange={(event) =>
-                                        patchSlot(slot.id, {
-                                          attachments: event.target.checked
-                                            ? [...(slot.attachments ?? []), item.id]
-                                            : (slot.attachments ?? []).filter(
-                                                (id) => id !== item.id,
-                                              ),
-                                        })
-                                      }
-                                    />
-                                    {item.name}
-                                  </label>
-                                ))}
+                              {compatibleAttachments.map((item) => (
+                                <label key={item.id}>
+                                  <input
+                                    type="checkbox"
+                                    checked={slot.attachments?.includes(item.id) ?? false}
+                                    onChange={(event) =>
+                                      patchSlot(slot.id, {
+                                        attachments: event.target.checked
+                                          ? [...(slot.attachments ?? []), item.id]
+                                          : (slot.attachments ?? []).filter((id) => id !== item.id),
+                                      })
+                                    }
+                                  />
+                                  {item.name}
+                                </label>
+                              ))}
                             </div>
                           </details>
                         </>
@@ -470,54 +471,20 @@ export function CustomWorkbench() {
           </section>
           <button
             className="button button-primary generate-custom"
-            disabled={!preset.slots.length || loading || revealing}
-            onClick={roll}
+            disabled={!preset.slots.length || loading || !hydrated || catalogLoading}
+            onClick={createRandomizer}
           >
             <Dice5 size={19} />
-            {revealing ? 'Revealing your result…' : 'Generate result'}
+            Create randomizer
           </button>
-          <SavePanel
-            key={editing?.id ?? 'new-preset'}
-            data={preset}
-            initialId={editing?.id}
-            initialName={editing?.name ?? 'My custom randomizer'}
-          />
-        </div>
-        <div className="workbench-preview">
-          <div className="preview-heading">
-            <span className="eyebrow muted">RANDOMIZER RESULT</span>
-            {result && !revealing && (
-              <button className="text-button" onClick={roll}>
-                <RotateCcw size={14} />
-                Reroll
-              </button>
-            )}
-          </div>
-          {result && revealing ? (
-            <KitReveal
-              key={result.generatedAt}
-              loadout={result}
-              onComplete={() => setRevealing(false)}
+          {hydrated && !loading && (
+            <SavePanel
+              data={preset}
+              initialId={editing?.id}
+              initialName={editing?.name ?? 'My custom randomizer'}
+              onSaved={(id, name) => setEditing({ id, name })}
             />
-          ) : result ? (
-            <>
-              <Equipment loadout={result} scanning />
-              <button className="text-button export-button" onClick={() => exportResult(result)}>
-                <Download size={14} />
-                Export result JSON
-              </button>
-            </>
-          ) : (
-            <div className="preview-empty">
-              <Dice5 size={42} strokeWidth={1} />
-              <h3>A little controlled chaos.</h3>
-              <p>Configure your slots, then generate a result to see your randomizer in action.</p>
-            </div>
           )}
-          <p className="preview-note">
-            Compatibility and capacity warnings help you review each result. Quantities are totals;
-            stack limits determine inventory slots. Players equip generated results manually.
-          </p>
         </div>
       </div>
     </div>

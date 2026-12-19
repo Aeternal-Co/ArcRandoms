@@ -1,5 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { CATALOG, KIT_DEFINITIONS, getItem, isRandomWeaponEligible } from '../src/lib/catalog';
+import {
+  CATALOG,
+  KIT_DEFINITIONS,
+  getItem,
+  isPaidPoolItemEligible,
+  isRandomWeaponEligible,
+  paidItemWeights,
+} from '../src/lib/catalog';
 import {
   analyzeLoadout,
   EngineError,
@@ -7,6 +14,7 @@ import {
   generatePaidKit,
   rollPaidAttachments,
 } from '../src/lib/engine';
+import { getVisibleReveals } from '../src/lib/reveal';
 import type { AttachmentPolicy, Item, KitTier, Loadout, RandomizerPreset } from '../src/lib/types';
 
 function seeded(seed: number) {
@@ -21,13 +29,19 @@ function seeded(seed: number) {
 const lookup = (id: string) => getItem(id)!;
 const category = (loadout: Loadout, name: Item['category']) =>
   loadout.entries.filter((entry) => lookup(entry.itemId).category === name);
+function paidSelections(loadout: Loadout, category: Item['category'] | 'random') {
+  return KIT_DEFINITIONS[loadout.tier!].pools.flatMap((pool, index) => {
+    const reveal = loadout.reveals!.find((entry) => entry.id === `pool-${index}`);
+    return pool.category === category && reveal ? [reveal] : [];
+  });
+}
 function draws(...values: number[]) {
   let index = 0;
   return () => values[index++] ?? 0;
 }
 
 describe.each<KitTier>(['green', 'blue', 'pink'])('%s paid kits', (tier) => {
-  it('always produces exactly one level-one weapon and matching-rarity augment', () => {
+  it('always produces exactly one level-one weapon and an augment matching the kit rarity', () => {
     for (let seed = 1; seed <= 120; seed++) {
       const result = generatePaidKit(tier, CATALOG, KIT_DEFINITIONS, seeded(seed));
       const weapons = category(result, 'weapon');
@@ -47,6 +61,7 @@ describe.each<KitTier>(['green', 'blue', 'pink'])('%s paid kits', (tier) => {
         hardpoints.add(attachment.attachmentSlot!);
       }
       expect(weapons[0].itemId).not.toBe('hullcracker');
+      if (tier === 'blue') expect(weapons[0].itemId).not.toBe('rascal');
       expect(lookup(weapons[0].itemId).rarity).toBe(tier);
       expect(augments).toHaveLength(1);
       expect(augments[0].quantity).toBe(1);
@@ -63,24 +78,32 @@ describe.each<KitTier>(['green', 'blue', 'pink'])('%s paid kits', (tier) => {
       const ammunition = category(result, 'ammo');
       expect(augment.compatibleShields).toContain(shield.shieldClass);
       if (tier === 'green') expect(shield.shieldClass).toBe('light');
-      if (tier === 'pink') expect(['medium', 'heavy']).toContain(shield.shieldClass);
+      if (tier === 'pink') {
+        const lightOnly = augment.compatibleShields!.every(
+          (shieldClass) => shieldClass === 'light',
+        );
+        expect(shield.shieldClass === 'light').toBe(lightOnly);
+      }
+      expect(['light', 'medium', 'heavy']).toContain(shield.shieldClass);
       expect(ammunition.length).toBeGreaterThan(0);
       expect(ammunition.every((entry) => lookup(entry.itemId).ammoType === weapon.ammoType)).toBe(
         true,
       );
       expect(category(result, 'medical').length).toBeGreaterThanOrEqual(2);
       expect(category(result, 'grenade').length).toBeGreaterThan(0);
-      expect(category(result, 'utility').length).toBeGreaterThan(0);
+      expect(paidSelections(result, 'utility')).toHaveLength(1);
       const analysis = analyzeLoadout(result);
       expect(analysis.warnings).toEqual([]);
       expect(analysis.slotsUsed).toBeLessThanOrEqual(analysis.capacity);
       expect(analysis.weight).toBeLessThanOrEqual(analysis.weightCapacity);
-      const actualStacks = result.entries
-        .filter((entry) => !['weapon', 'augment', 'shield'].includes(lookup(entry.itemId).category))
-        .reduce(
-          (sum, entry) => sum + Math.ceil(entry.quantity / lookup(entry.itemId).stackSize),
-          0,
-        );
+      const supplies = new Map<string, number>();
+      for (const entry of result.entries)
+        if (!['weapon', 'augment', 'shield'].includes(lookup(entry.itemId).category))
+          supplies.set(entry.itemId, (supplies.get(entry.itemId) ?? 0) + entry.quantity);
+      const actualStacks = [...supplies].reduce(
+        (sum, [id, quantity]) => sum + Math.ceil(quantity / lookup(id).stackSize),
+        0,
+      );
       expect(analysis.slotsUsed).toBe(actualStacks);
       if (tier === 'green')
         expect(result.entries.some((entry) => entry.itemId === 'bandage')).toBe(true);
@@ -107,26 +130,38 @@ describe.each<KitTier>(['green', 'blue', 'pink'])('%s paid kits', (tier) => {
       const ammo = category(result, 'ammo');
       expect(ammo).toHaveLength(1);
       expect(ammo[0].quantity).toBe(lookup(ammo[0].itemId).stackSize * stacks);
-      const baseline =
-        tier === 'green'
-          ? ['bandage', 'shield-recharger']
-          : ['bandage', 'herbal-bandage', 'shield-recharger'];
       expect(amount(result, 'bandage')).toBe(tier === 'pink' ? 5 : 3);
       expect(amount(result, 'shield-recharger')).toBe({ green: 2, blue: 4, pink: 5 }[tier]);
-      if (tier === 'blue') expect(amount(result, 'herbal-bandage')).toBe(2);
+      if (tier === 'blue') {
+        expect(
+          paidSelections(result, 'medical').find(
+            (reveal) => reveal.isDefault && reveal.itemId === 'herbal-bandage',
+          )?.quantity,
+        ).toBe(2);
+        expect(amount(result, 'herbal-bandage')).toBeGreaterThanOrEqual(2);
+        expect(amount(result, 'herbal-bandage')).toBeLessThanOrEqual(6);
+      }
       if (tier !== 'green') expect(amount(result, 'vita-shot')).toBeLessThanOrEqual(1);
       if (tier === 'pink') {
-        expect(amount(result, 'herbal-bandage')).toBeGreaterThanOrEqual(3);
-        expect(amount(result, 'herbal-bandage')).toBeLessThanOrEqual(5);
+        const defaultHerbals = paidSelections(result, 'medical').find(
+          (reveal) => reveal.isDefault && reveal.itemId === 'herbal-bandage',
+        )!;
+        expect(defaultHerbals.quantity).toBeGreaterThanOrEqual(3);
+        expect(defaultHerbals.quantity).toBeLessThanOrEqual(5);
+        expect(amount(result, 'herbal-bandage')).toBeGreaterThanOrEqual(defaultHerbals.quantity);
+        expect(amount(result, 'herbal-bandage')).toBeLessThanOrEqual(defaultHerbals.quantity + 9);
+        expect(amount(result, 'wolfpack')).toBe(0);
         expect(amount(result, 'vita-shot')).toBeLessThanOrEqual(1);
+        for (const entry of result.entries.filter((entry) => lookup(entry.itemId).stackSize === 1))
+          expect(amount(result, entry.itemId)).toBe(1);
       }
-      const extraHealing = category(result, 'medical')
-        .filter((entry) => !baseline.includes(entry.itemId))
+      const extraHealing = paidSelections(result, 'medical')
+        .filter((entry) => !entry.isDefault)
         .reduce((sum, entry) => sum + entry.quantity, 0);
       expect(extraHealing).toBeGreaterThanOrEqual(1);
       expect(extraHealing).toBeLessThanOrEqual(stacks);
       for (const name of ['utility', 'grenade'] as const) {
-        const entries = category(result, name);
+        const entries = paidSelections(result, name);
         expect(entries).toHaveLength(1);
         const entry = entries[0];
         const range =
@@ -170,6 +205,211 @@ describe.each<KitTier>(['green', 'blue', 'pink'])('%s paid kits', (tier) => {
   });
 });
 
+describe('paid-kit supply inheritance, equipment restrictions and item weights', () => {
+  it.each([
+    ['blue', 'green'],
+    ['pink', 'blue'],
+  ] as const)('%s inherits usable supplies from %s category pools', (tier, previous) => {
+    for (const source of KIT_DEFINITIONS[previous].pools.filter(
+      (pool) =>
+        !pool.isDefault && ['medical', 'grenade', 'utility', 'ammo'].includes(pool.category),
+    )) {
+      const target = KIT_DEFINITIONS[tier].pools.find(
+        (pool) => !pool.isDefault && pool.category === source.category,
+      )!;
+      const inherited = source.itemIds.filter((id) =>
+        isPaidPoolItemEligible(lookup(id), source.category, tier),
+      );
+      expect(target.itemIds).toEqual(expect.arrayContaining(inherited));
+    }
+    expect(
+      KIT_DEFINITIONS[tier].pools.find((pool) => pool.category === 'medical' && !pool.isDefault)!
+        .itemIds,
+    ).not.toContain('bandage');
+    expect(
+      KIT_DEFINITIONS[tier].pools.find((pool) => pool.category === 'medical' && !pool.isDefault)!
+        .itemIds,
+    ).not.toContain('shield-recharger');
+  });
+
+  it.each([
+    ['blue', 'weapon', 'burletta'],
+    ['blue', 'augment', 'looting-mk1'],
+    ['pink', 'weapon', 'burletta'],
+    ['pink', 'augment', 'looting-mk1'],
+    ['pink', 'weapon', 'anvil'],
+    ['pink', 'augment', 'combat-mk2'],
+  ] as const)(
+    'filters %s %s overrides containing %s and fails if nothing eligible remains',
+    (tier, categoryName, id) => {
+      const definitions = structuredClone(KIT_DEFINITIONS);
+      const pool = definitions[tier].pools.find((pool) => pool.category === categoryName)!;
+      expect(pool.itemIds).not.toContain(id);
+      pool.itemIds.unshift(id);
+      pool.itemWeights = { ...pool.itemWeights, [id]: 1_000_000 };
+      const result = generatePaidKit(tier, CATALOG, definitions, seeded(9));
+      expect(category(result, categoryName).some((entry) => entry.itemId === id)).toBe(false);
+      expect(
+        result.reveals!.find(
+          (reveal) =>
+            reveal.label ===
+            {
+              weapon: 'Weapon',
+              augment: 'Augment',
+              shield: 'Shield',
+            }[categoryName],
+        )!.eligibleItemIds,
+      ).not.toContain(id);
+      expect(analyzeLoadout(result).warnings).toEqual([]);
+      pool.itemIds = [id];
+      expect(() => generatePaidKit(tier, CATALOG, definitions)).toThrow(/no eligible items/);
+    },
+  );
+
+  it.each(
+    CATALOG.filter((item) => item.category === 'augment' && item.rarity === 'pink').map(
+      (item) => item.id,
+    ),
+  )('pairs Epic augment %s with light shields only if that augment requires them', (id) => {
+    const definitions = structuredClone(KIT_DEFINITIONS);
+    const augment = lookup(id);
+    const lightOnly = augment.compatibleShields!.every((shieldClass) => shieldClass === 'light');
+    const expectedClasses = lightOnly
+      ? ['light']
+      : augment.compatibleShields!.filter((shieldClass) => shieldClass !== 'light');
+    const augmentPool = definitions.pink.pools.find((pool) => pool.category === 'augment')!;
+    expect(augmentPool.itemIds).toContain(id);
+    augmentPool.itemIds = [id];
+    for (let seed = 1; seed <= 12; seed++) {
+      const result = generatePaidKit('pink', CATALOG, definitions, seeded(seed));
+      expect(category(result, 'augment')[0].itemId).toBe(id);
+      const shield = lookup(category(result, 'shield')[0].itemId);
+      expect(shield.shieldClass === 'light').toBe(lightOnly);
+      expect(augment.compatibleShields).toContain(shield.shieldClass);
+      const candidates = result.reveals!.find(
+        (reveal) => reveal.label === 'Shield',
+      )!.eligibleItemIds;
+      expect(new Set(candidates.map((candidate) => lookup(candidate).shieldClass))).toEqual(
+        new Set(expectedClasses),
+      );
+      expect(analyzeLoadout(result).warnings).toEqual([]);
+    }
+  });
+
+  it.each([
+    ['looting-mk3-cautious', 'medium-shield'],
+    ['tactical-mk3-revival', 'heavy-shield'],
+    ['combat-mk3-aggressive', 'light-shield'],
+    ['tactical-mk3-healing', 'light-shield'],
+  ])('rejects an Epic override pairing %s with only %s', (augmentId, shieldId) => {
+    const definitions = structuredClone(KIT_DEFINITIONS);
+    definitions.pink.pools.find((pool) => pool.category === 'augment')!.itemIds = [augmentId];
+    definitions.pink.pools.find((pool) => pool.category === 'shield')!.itemIds = [shieldId];
+    expect(() => generatePaidKit('pink', CATALOG, definitions, seeded(1))).toThrow(
+      /No complete kit fits/,
+    );
+  });
+
+  it('doubles blue grenade and gadget weights only for Epic supplies, including bonus slots', () => {
+    const ids = ['heavy-fuze-grenade', 'zipline', 'shrapnel-grenade', 'sterilized-bandage'];
+    const pink = paidItemWeights(ids, 'pink');
+    const blue = paidItemWeights(ids, 'blue');
+    expect(pink['heavy-fuze-grenade']).toBeCloseTo(1.7);
+    expect(pink.zipline).toBeCloseTo(1.7);
+    expect(pink['shrapnel-grenade']).toBeCloseTo(0.85 ** 2);
+    expect(pink['sterilized-bandage']).toBeCloseTo(0.85);
+    expect(blue['heavy-fuze-grenade']).toBe(1);
+    expect(blue.zipline).toBe(1);
+    for (const pool of KIT_DEFINITIONS.pink.pools.filter((pool) =>
+      ['grenade', 'utility', 'random'].includes(pool.category),
+    )) {
+      const blueItem = pool.itemIds.find(
+        (id) =>
+          lookup(id).rarity === 'blue' && ['grenade', 'utility'].includes(lookup(id).category),
+      )!;
+      const greenItem = pool.itemIds.find((id) => lookup(id).rarity === 'green')!;
+      expect(pool.itemWeights![blueItem] / pool.itemWeights![greenItem]).toBeCloseTo(2 / 0.85);
+    }
+    const definitions = structuredClone(KIT_DEFINITIONS);
+    const pool = definitions.pink.pools.find((pool) => pool.category === 'grenade')!;
+    pool.itemIds = ['heavy-fuze-grenade', 'shrapnel-grenade'];
+    pool.min = pool.max = 1;
+    const boundary = 1.7 / (1.7 + 0.85 ** 2);
+    expect(
+      paidSelections(
+        generatePaidKit('pink', CATALOG, definitions, () => boundary - 0.000001),
+        'grenade',
+      )[0].itemId,
+    ).toBe('heavy-fuze-grenade');
+    expect(
+      paidSelections(
+        generatePaidKit('pink', CATALOG, definitions, () => boundary + 0.000001),
+        'grenade',
+      )[0].itemId,
+    ).toBe('shrapnel-grenade');
+  });
+
+  it('allows every ordinary grenade in the Epic grenade slot while retaining the Wolfpack exclusion', () => {
+    const pool = KIT_DEFINITIONS.pink.pools.find((pool) => pool.category === 'grenade')!;
+    const expected = CATALOG.filter(
+      (item) => item.category === 'grenade' && item.id !== 'wolfpack',
+    ).map((item) => item.id);
+    expect([...pool.itemIds].sort()).toEqual(expected.sort());
+    for (const [index, id] of pool.itemIds.entries()) {
+      const definitions = structuredClone(KIT_DEFINITIONS);
+      definitions.pink.pools.find((pool) => pool.category === 'grenade')!.itemIds = [id];
+      const result = generatePaidKit('pink', CATALOG, definitions, seeded(index + 1));
+      expect(paidSelections(result, 'grenade')[0].itemId).toBe(id);
+      expect(analyzeLoadout(result).warnings).toEqual([]);
+    }
+  });
+
+  it('reduces each lower rarity step by fifteen percent and keeps Snap Hook at one percent', () => {
+    const ids = ['bandage', 'herbal-bandage', 'sterilized-bandage', 'vita-spray'];
+    const blue = paidItemWeights(ids, 'blue');
+    const pink = paidItemWeights(ids, 'pink');
+    expect(blue['sterilized-bandage']).toBe(1);
+    expect(blue['herbal-bandage']).toBeCloseTo(0.85);
+    expect(blue.bandage).toBeCloseTo(0.85 ** 2);
+    expect(pink['herbal-bandage']).toBeCloseTo(blue['herbal-bandage'] * 0.85);
+    expect(pink.bandage).toBeCloseTo(blue.bandage * 0.85);
+    for (const tier of ['blue', 'pink'] as const) {
+      for (const pool of KIT_DEFINITIONS[tier].pools.filter((pool) =>
+        pool.itemIds.includes('snap-hook'),
+      )) {
+        const total = pool.itemIds.reduce((sum, id) => sum + (pool.itemWeights?.[id] ?? 1), 0);
+        expect((pool.itemWeights?.['snap-hook'] ?? 1) / total).toBeCloseTo(0.01, 12);
+      }
+    }
+  });
+
+  it('uses configured equipment weights rather than uniformly ordering weapons', () => {
+    const definitions = structuredClone(KIT_DEFINITIONS);
+    const pool = definitions.blue.pools.find((pool) => pool.category === 'weapon')!;
+    pool.itemIds = ['anvil', 'venator'];
+    pool.itemWeights = { anvil: 0.85, venator: 1 };
+    const boundary = 0.85 / 1.85;
+    expect(
+      category(
+        generatePaidKit('blue', CATALOG, definitions, () => boundary - 0.000001),
+        'weapon',
+      )[0].itemId,
+    ).toBe('anvil');
+    expect(
+      category(
+        generatePaidKit('blue', CATALOG, definitions, () => boundary + 0.000001),
+        'weapon',
+      )[0].itemId,
+    ).toBe('venator');
+    pool.itemWeights = { anvil: 0, venator: 1 };
+    const result = generatePaidKit('blue', CATALOG, definitions, seeded(1));
+    expect(category(result, 'weapon')[0].itemId).toBe('venator');
+    expect(result.reveals!.find((reveal) => reveal.label === 'Weapon')!.eligibleItemIds).toEqual([
+      'venator',
+    ]);
+  });
+});
+
 describe('invalid paid-kit configuration', () => {
   it('rejects an invalid item-specific quantity range', () => {
     const definitions = structuredClone(KIT_DEFINITIONS);
@@ -178,14 +418,18 @@ describe('invalid paid-kit configuration', () => {
     };
     expect(() => generatePaidKit('green', CATALOG, definitions)).toThrow(/per-item quantity range/);
   });
-  it('removes Hullcracker even when an unreviewed paid pool explicitly includes it', () => {
-    const definitions = structuredClone(KIT_DEFINITIONS);
-    definitions.pink.pools.find((pool) => pool.category === 'weapon')!.itemIds = ['hullcracker'];
-    expect(() => generatePaidKit('pink', CATALOG, definitions)).toThrow(/no eligible items/);
-    expect(CATALOG.filter(isRandomWeaponEligible).some((item) => item.id === 'hullcracker')).toBe(
-      false,
-    );
-  });
+  it.each([
+    { tier: 'pink' as const, id: 'hullcracker' },
+    { tier: 'blue' as const, id: 'rascal' },
+  ])(
+    'excludes $id from $tier kits even when a cached pool explicitly includes it',
+    ({ tier, id }) => {
+      const definitions = structuredClone(KIT_DEFINITIONS);
+      definitions[tier].pools.find((pool) => pool.category === 'weapon')!.itemIds = [id];
+      expect(() => generatePaidKit(tier, CATALOG, definitions)).toThrow(/no eligible items/);
+      expect(isRandomWeaponEligible(lookup(id))).toBe(id !== 'hullcracker');
+    },
+  );
   it('reports an empty rarity pool instead of returning a partial kit', () => {
     const definitions = structuredClone(KIT_DEFINITIONS);
     definitions.green.pools.find((pool) => pool.category === 'weapon')!.itemIds = [
@@ -226,7 +470,306 @@ describe('invalid paid-kit configuration', () => {
   });
 });
 
+describe('bonus random supply slots', () => {
+  it.each<KitTier>(['green', 'blue', 'pink'])(
+    'adds the required bonus wheels to %s kits with valid supply quantities',
+    (tier) => {
+      const count = { green: 0, blue: 1, pink: 2 }[tier];
+      for (let seed = 1; seed <= 160; seed++) {
+        const result = generatePaidKit(tier, CATALOG, KIT_DEFINITIONS, seeded(seed * 31));
+        const bonus = paidSelections(result, 'random');
+        expect(bonus).toHaveLength(count);
+        const visible = getVisibleReveals(result, CATALOG);
+        expect(visible).toHaveLength(6 + count);
+        for (const selection of bonus) {
+          expect(visible).toContainEqual(selection);
+          const item = lookup(selection.itemId!);
+          expect(['medical', 'grenade', 'utility']).toContain(item.category);
+          expect(['bandage', 'shield-recharger', 'fruit-mix', 'agave-juice']).not.toContain(
+            item.id,
+          );
+          const range =
+            item.id === 'light-impact-grenade'
+              ? { min: 3, max: 5 }
+              : item.id === 'adrenaline-shot'
+                ? { min: 2, max: 4 }
+                : item.id === 'vita-shot' || item.stackSize === 1
+                  ? { min: 1, max: 1 }
+                  : { min: 1, max: tier === 'blue' ? 2 : 3 };
+          expect(selection.quantity).toBeGreaterThanOrEqual(range.min);
+          expect(selection.quantity).toBeLessThanOrEqual(range.max);
+        }
+        expect(
+          result.entries
+            .filter((entry) => entry.itemId === 'vita-shot')
+            .reduce((sum, entry) => sum + entry.quantity, 0),
+        ).toBeLessThanOrEqual(1);
+        expect(analyzeLoadout(result).warnings).toEqual([]);
+      }
+    },
+  );
+
+  it.each(['blue', 'pink'] as const)(
+    'can select every eligible combat supply across rarities in a %s bonus slot',
+    (tier) => {
+      const poolIndex = KIT_DEFINITIONS[tier].pools.findIndex((pool) => pool.category === 'random');
+      const pool = KIT_DEFINITIONS[tier].pools[poolIndex];
+      expect(pool.itemIds).toEqual(
+        expect.arrayContaining([
+          'herbal-bandage',
+          'vita-shot',
+          'vita-spray',
+          'light-impact-grenade',
+          'adrenaline-shot',
+          'barricade-kit',
+          'gas-mine',
+          'jolt-mine',
+          'deadline',
+          'photoelectric-cloak',
+          'snap-hook',
+        ]),
+      );
+      const items = pool.itemIds.map(lookup);
+      expect(new Set(items.map((item) => item.rarity))).toEqual(
+        new Set(['common', 'green', 'blue', 'pink', 'legendary']),
+      );
+      expect(pool.itemWeights?.['snap-hook']).toBe(1);
+      expect(pool.itemIds.reduce((sum, id) => sum + (pool.itemWeights?.[id] ?? 1), 0)).toBeCloseTo(
+        100,
+      );
+      for (const [index, id] of pool.itemIds.entries()) {
+        const definitions = structuredClone(KIT_DEFINITIONS);
+        definitions[tier].pools[poolIndex].itemIds = [id];
+        const result = generatePaidKit(tier, CATALOG, definitions, seeded(index + 91));
+        expect(paidSelections(result, 'random')[0].itemId).toBe(id);
+        expect(analyzeLoadout(result).warnings).toEqual([]);
+      }
+    },
+  );
+
+  it('keeps excluded/default items out of bonus pools even after a configuration override', () => {
+    for (const id of [
+      'bandage',
+      'shield-recharger',
+      'fruit-mix',
+      'agave-juice',
+      'acoustic-guitar',
+      'hullcracker',
+      'heavy-ammo',
+      'compensator-i',
+      'wolfpack',
+    ]) {
+      const definitions = structuredClone(KIT_DEFINITIONS);
+      definitions.pink.pools.find((pool) => pool.category === 'random')!.itemIds = [id];
+      expect(() => generatePaidKit('pink', CATALOG, definitions, seeded(2))).toThrow(
+        /no eligible items/,
+      );
+    }
+  });
+
+  it('shares the Vita Shot cap between the medical and bonus slots', () => {
+    const definitions = structuredClone(KIT_DEFINITIONS);
+    definitions.pink.pools.find((pool) => pool.category === 'medical' && !pool.isDefault)!.itemIds =
+      ['vita-shot'];
+    for (const pool of definitions.pink.pools.filter((pool) => pool.category === 'random')) {
+      pool.itemIds = ['vita-shot', 'sterilized-bandage'];
+      pool.min = pool.max = 3;
+    }
+    const result = generatePaidKit('pink', CATALOG, definitions, seeded(2));
+    expect(result.entries.filter((entry) => entry.itemId === 'vita-shot')).toEqual([
+      { itemId: 'vita-shot', quantity: 1 },
+    ]);
+    expect(paidSelections(result, 'random')).toHaveLength(2);
+    for (const reveal of paidSelections(result, 'random')) {
+      expect(reveal.itemId).toBe('sterilized-bandage');
+      expect(reveal.eligibleItemIds).not.toContain('vita-shot');
+    }
+  });
+
+  it('does not duplicate a singleton item across Epic bonus slots', () => {
+    const definitions = structuredClone(KIT_DEFINITIONS);
+    const pools = definitions.pink.pools.filter((pool) => pool.category === 'random');
+    pools[0].itemIds = ['photoelectric-cloak'];
+    pools[1].itemIds = ['photoelectric-cloak', 'smoke-grenade'];
+    const result = generatePaidKit('pink', CATALOG, definitions, seeded(2));
+    expect(result.entries.filter((entry) => entry.itemId === 'photoelectric-cloak')).toEqual([
+      { itemId: 'photoelectric-cloak', quantity: 1 },
+    ]);
+    expect(paidSelections(result, 'random')[1].itemId).toBe('smoke-grenade');
+    expect(paidSelections(result, 'random')[1].eligibleItemIds).not.toContain(
+      'photoelectric-cloak',
+    );
+  });
+});
+
 describe('paid-kit item-specific quantities', () => {
+  it.each<KitTier>(['green', 'blue', 'pink'])(
+    'rolls tier-appropriate mines and combat utilities in the %s utility slot',
+    (tier) => {
+      const expected = [
+        'gas-mine',
+        'pulse-mine',
+        'adrenaline-shot',
+        'barricade-kit',
+        'door-blocker',
+        'crash-mat',
+        'noisemaker',
+      ];
+      if (tier !== 'green') expected.push('explosive-mine', 'jolt-mine', 'zipline');
+      if (tier === 'pink') expected.push('deadline');
+      const pool = KIT_DEFINITIONS[tier].pools.find((pool) => pool.category === 'utility')!;
+      expect(pool.itemIds).toEqual(expect.arrayContaining(expected));
+      if (tier === 'green') {
+        expect(pool.itemIds).not.toContain('explosive-mine');
+        expect(pool.itemIds).not.toContain('jolt-mine');
+      }
+      for (const id of expected) {
+        const definitions = structuredClone(KIT_DEFINITIONS);
+        definitions[tier].pools.find((pool) => pool.category === 'utility')!.itemIds = [id];
+        const result = generatePaidKit(tier, CATALOG, definitions, seeded(7));
+        expect(paidSelections(result, 'utility')[0].itemId).toBe(id);
+        expect(result.entries.some((entry) => entry.itemId === id)).toBe(true);
+        expect(analyzeLoadout(result).warnings).toEqual([]);
+        if (id === 'adrenaline-shot') {
+          expect(paidSelections(result, 'utility')[0].quantity).toBeGreaterThanOrEqual(2);
+          expect(paidSelections(result, 'utility')[0].quantity).toBeLessThanOrEqual(4);
+        }
+      }
+      expect(
+        paidSelections(generatePaidKit(tier, CATALOG, KIT_DEFINITIONS, seeded(7)), 'utility')[0]
+          .label,
+      ).toBe('Utility');
+    },
+  );
+
+  it('can roll additional Epic herbals and regular healing while preserving default supplies and the Vita Shot cap', () => {
+    for (const id of [
+      'herbal-bandage',
+      'sterilized-bandage',
+      'vita-shot',
+      'vita-spray',
+      'defibrillator',
+      'surge-shield-recharger',
+    ]) {
+      const definitions = structuredClone(KIT_DEFINITIONS);
+      const pool = definitions.pink.pools.find(
+        (pool) => pool.category === 'medical' && !pool.isDefault,
+      )!;
+      expect(pool.itemIds).toContain(id);
+      pool.itemIds = [id];
+      pool.min = pool.max = 3;
+      const result = generatePaidKit('pink', CATALOG, definitions, seeded(9));
+      const healing = paidSelections(result, 'medical');
+      const extra = healing.find((reveal) => !reveal.isDefault)!;
+      expect(extra.itemId).toBe(id);
+      expect(extra.quantity).toBe(['vita-shot', 'vita-spray'].includes(id) ? 1 : 3);
+      expect(healing.find((entry) => entry.isDefault && entry.itemId === 'bandage')?.quantity).toBe(
+        5,
+      );
+      expect(
+        healing.find((entry) => entry.isDefault && entry.itemId === 'shield-recharger')?.quantity,
+      ).toBe(5);
+      expect(analyzeLoadout(result).warnings).toEqual([]);
+    }
+  });
+
+  it('rejects Wolfpack in an overridden Epic pool while keeping it available to custom randomizers', () => {
+    const definitions = structuredClone(KIT_DEFINITIONS);
+    const pool = definitions.pink.pools.find((pool) => pool.category === 'grenade')!;
+    expect(pool.itemIds).not.toContain('wolfpack');
+    pool.itemIds = ['wolfpack'];
+    expect(() => generatePaidKit('pink', CATALOG, definitions, seeded(7))).toThrow(
+      /no eligible items/,
+    );
+    const custom = generateCustom({
+      slots: [
+        { id: 'grenade', category: 'grenade', pool: ['wolfpack'], min: 1, max: 1, optional: false },
+      ],
+    });
+    expect(custom.entries).toEqual([{ itemId: 'wolfpack', quantity: 1 }]);
+  });
+
+  it('gives Snap Hook the last one percent of the Epic utility draw', () => {
+    const pool = KIT_DEFINITIONS.pink.pools.find((pool) => pool.category === 'utility')!;
+    expect(pool.itemIds.reduce((sum, id) => sum + (pool.itemWeights?.[id] ?? 1), 0)).toBe(100);
+    expect(pool.itemWeights?.['snap-hook']).toBe(1);
+    for (const [ticket, expected] of [
+      [0, 'smoke-grenade'],
+      [0.989999, 'deadline'],
+      [0.99, 'snap-hook'],
+      [0.999999, 'snap-hook'],
+    ] as const) {
+      const result = generatePaidKit('pink', CATALOG, KIT_DEFINITIONS, () => ticket);
+      expect(paidSelections(result, 'utility')[0].itemId).toBe(expected);
+      expect(analyzeLoadout(result).warnings).toEqual([]);
+    }
+  });
+
+  it('excludes zero-weight supplies from results and visible eligible items', () => {
+    const definitions = structuredClone(KIT_DEFINITIONS);
+    definitions.pink.pools.find((pool) => pool.category === 'utility')!.itemWeights = {
+      'snap-hook': 0,
+    };
+    for (let seed = 1; seed <= 30; seed++) {
+      const selection = paidSelections(
+        generatePaidKit('pink', CATALOG, definitions, seeded(seed)),
+        'utility',
+      )[0];
+      expect(selection.itemId).not.toBe('snap-hook');
+      expect(selection.eligibleItemIds).not.toContain('snap-hook');
+    }
+  });
+
+  it.each([-1, NaN, Infinity])('rejects invalid supply weights (%s)', (weight) => {
+    const definitions = structuredClone(KIT_DEFINITIONS);
+    definitions.pink.pools.find((pool) => pool.category === 'utility')!.itemWeights = {
+      'snap-hook': weight,
+    };
+    expect(() => generatePaidKit('pink', CATALOG, definitions)).toThrow(
+      /weights must be non-negative finite/,
+    );
+  });
+
+  it('reports an empty pool when every supply weight is zero', () => {
+    const definitions = structuredClone(KIT_DEFINITIONS);
+    const pool = definitions.pink.pools.find((pool) => pool.category === 'utility')!;
+    pool.itemWeights = Object.fromEntries(pool.itemIds.map((id) => [id, 0]));
+    expect(() => generatePaidKit('pink', CATALOG, definitions)).toThrow(/no eligible items/);
+  });
+
+  it('caps pink singleton supplies, including catalog additions and conflicting quantity overrides', () => {
+    const definitions = structuredClone(KIT_DEFINITIONS);
+    const catalog = CATALOG.map((item) =>
+      item.id === 'smoke-grenade' ? { ...item, stackSize: 1 } : item,
+    );
+    const ids = { medical: 'vita-spray', grenade: 'deadline', utility: 'smoke-grenade' };
+    for (const [category, id] of Object.entries(ids)) {
+      const pool = definitions.pink.pools.find(
+        (pool) => pool.category === category && !pool.isDefault,
+      )!;
+      pool.itemIds = [id];
+      pool.min = 3;
+      pool.max = 3;
+      pool.quantityCaps = { [id]: 9 };
+      pool.quantityRanges = { [id]: { min: 3, max: 9 } };
+    }
+    const result = generatePaidKit('pink', catalog, definitions, seeded(9));
+    for (const id of Object.values(ids)) {
+      expect(result.entries.filter((entry) => entry.itemId === id)).toEqual([
+        { itemId: id, quantity: 1 },
+      ]);
+      expect(result.reveals!.find((reveal) => reveal.itemId === id)?.quantity).toBe(1);
+    }
+    expect(analyzeLoadout(result, catalog).warnings).toEqual([]);
+  });
+  it('never duplicates a singleton supply across configured pink pools', () => {
+    const definitions = structuredClone(KIT_DEFINITIONS);
+    definitions.pink.pools.find((pool) => pool.category === 'grenade')!.itemIds = ['deadline'];
+    definitions.pink.pools.push({ category: 'grenade', itemIds: ['deadline'], min: 1, max: 1 });
+    expect(() => generatePaidKit('pink', CATALOG, definitions, seeded(9))).toThrow(
+      /No complete kit fits/,
+    );
+  });
   it('rolls every allowed Light Impact Grenade and Adrenaline Shot quantity without changing other supplies', () => {
     const seen = { grenades: new Set<number>(), stims: new Set<number>() };
     for (let seed = 1; seed <= 200; seed++) {

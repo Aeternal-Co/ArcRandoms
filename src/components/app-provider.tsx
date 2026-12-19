@@ -1,38 +1,88 @@
 'use client';
 
-import { createContext, useContext, useEffect, useState } from 'react';
+import { createContext, useContext, useEffect, useState, useCallback, useRef } from 'react';
 import { CATALOG, KIT_DEFINITIONS } from '@/lib/catalog';
-import type { Item, KitDefinition, KitTier } from '@/lib/types';
+import type { CustomRandomizerDraft, Item, KitDefinition, KitTier, Rarity } from '@/lib/types';
+import { LoadoutAudio } from '@/lib/sound';
 
 type Account = {
   configured: boolean;
+  authMode: 'neon' | 'github' | 'none';
+  methods: { emailPassword: boolean; google: boolean; github: boolean };
   user: { id: string; name: string | null; email: string | null } | null;
 };
 type AppContextType = {
   items: Item[];
   kits: Record<KitTier, KitDefinition>;
+  catalogLoading: boolean;
+  rollRequest: { href: string; id: number } | null;
+  prepareRoll: (href: string) => void;
+  customRandomizer: CustomRandomizerDraft | null;
+  setCustomRandomizer: (value: CustomRandomizerDraft) => void;
+  customEditorRequest: number;
+  editCustomRandomizer: (value: CustomRandomizerDraft) => void;
   account: Account;
   accountLoading: boolean;
   accountError: string;
   catalogNote: string;
   muted: boolean;
   toggleMute: () => void;
-  tone: () => void;
+  unlockAudio: () => void;
+  spinAudio: (count: number) => () => void;
+  landedAudio: (rarity?: Rarity) => void;
+  discoveryAudio: (rarities: Rarity[], reducedMotion: boolean) => () => void;
 };
 const AppContext = createContext<AppContextType | null>(null);
 export function AppProvider({ children }: { children: React.ReactNode }) {
   const [items, setItems] = useState<Item[]>(CATALOG);
   const [kits, setKits] = useState(KIT_DEFINITIONS);
-  const [account, setAccount] = useState<Account>({ configured: false, user: null });
+  const [catalogLoading, setCatalogLoading] = useState(true);
+  const [customRandomizer, setCustomRandomizer] = useState<CustomRandomizerDraft | null>(null);
+  const [customEditorRequest, setCustomEditorRequest] = useState(0);
+  const editCustomRandomizer = useCallback((value: CustomRandomizerDraft) => {
+    setCustomRandomizer(value);
+    setCustomEditorRequest((request) => request + 1);
+  }, []);
+  const [rollRequest, setRollRequest] = useState<{ href: string; id: number } | null>(null);
+  const [account, setAccount] = useState<Account>({
+    configured: false,
+    authMode: 'none',
+    methods: { emailPassword: false, google: false, github: false },
+    user: null,
+  });
   const [accountLoading, setAccountLoading] = useState(true);
   const [accountError, setAccountError] = useState('');
   const [catalogNote, setCatalogNote] = useState('Local development catalog');
-  const [muted, setMuted] = useState(true);
+  const [muted, setMuted] = useState(false);
+  const mutedRef = useRef(false);
+  const audio = useRef<LoadoutAudio | null>(null);
+  const unlockAudio = useCallback(() => {
+    if (mutedRef.current) return;
+    audio.current ??= new LoadoutAudio();
+    audio.current.unlock();
+  }, []);
+  const spinAudio = useCallback((count: number) => audio.current?.spin(count) ?? (() => {}), []);
+  const prepareRoll = useCallback(
+    (href: string) => {
+      unlockAudio();
+      setRollRequest((previous) => ({ href, id: (previous?.id ?? 0) + 1 }));
+    },
+    [unlockAudio],
+  );
+  const landedAudio = useCallback((rarity?: Rarity) => audio.current?.landed(rarity), []);
+  const discoveryAudio = useCallback(
+    (rarities: Rarity[], reduced: boolean) =>
+      audio.current?.reveal(rarities, reduced) ?? (() => {}),
+    [],
+  );
   useEffect(() => {
     try {
-      setMuted(localStorage.getItem('arc-muted') !== 'false');
+      const preference = localStorage.getItem('arc-muted') === 'true';
+      mutedRef.current = preference;
+      setMuted(preference);
+      audio.current?.setMuted(preference);
     } catch {
-      /* Sound stays muted if browser storage is disabled. */
+      /* Sound stays enabled by default when browser storage is disabled. */
     }
     const abort = new AbortController();
     fetch('/api/account', { signal: abort.signal })
@@ -56,37 +106,35 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
               : 'Cached catalog',
         );
       })
-      .catch(() => setCatalogNote('Local catalog · live catalog unavailable'));
+      .catch(() => {
+        if (!abort.signal.aborted) setCatalogNote('Local catalog · live catalog unavailable');
+      })
+      .finally(() => {
+        if (!abort.signal.aborted) setCatalogLoading(false);
+      });
     return () => abort.abort();
   }, []);
+  useEffect(() => {
+    const stopHidden = () => {
+      if (document.hidden) audio.current?.stop();
+    };
+    document.addEventListener('visibilitychange', stopHidden);
+    return () => {
+      document.removeEventListener('visibilitychange', stopHidden);
+      audio.current?.dispose();
+      audio.current = null;
+    };
+  }, []);
   function toggleMute() {
-    setMuted((value) => {
-      try {
-        localStorage.setItem('arc-muted', String(!value));
-      } catch {
-        /* The preference still works for this visit. */
-      }
-      return !value;
-    });
-  }
-  function tone() {
-    if (muted) return;
+    const next = !mutedRef.current;
+    mutedRef.current = next;
+    setMuted(next);
+    audio.current?.setMuted(next);
+    if (!next) unlockAudio();
     try {
-      const audio = new AudioContext();
-      const osc = audio.createOscillator();
-      const gain = audio.createGain();
-      osc.type = 'sine';
-      osc.frequency.setValueAtTime(310, audio.currentTime);
-      osc.frequency.exponentialRampToValueAtTime(690, audio.currentTime + 0.09);
-      gain.gain.setValueAtTime(0.035, audio.currentTime);
-      gain.gain.exponentialRampToValueAtTime(0.001, audio.currentTime + 0.18);
-      osc.connect(gain);
-      gain.connect(audio.destination);
-      osc.start();
-      osc.stop(audio.currentTime + 0.19);
-      osc.onended = () => void audio.close();
+      localStorage.setItem('arc-muted', String(next));
     } catch {
-      /* Sound is optional when the browser has no audio context. */
+      /* The preference still works for this visit. */
     }
   }
   return (
@@ -94,13 +142,23 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       value={{
         items,
         kits,
+        catalogLoading,
+        rollRequest,
+        prepareRoll,
+        customRandomizer,
+        setCustomRandomizer,
+        customEditorRequest,
+        editCustomRandomizer,
         account,
         accountLoading,
         accountError,
         catalogNote,
         muted,
         toggleMute,
-        tone,
+        unlockAudio,
+        spinAudio,
+        landedAudio,
+        discoveryAudio,
       }}
     >
       {children}

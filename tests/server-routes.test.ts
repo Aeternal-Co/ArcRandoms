@@ -24,7 +24,12 @@ describe('account routes before authentication', () => {
     const response = await accountGet();
     expect(response.status).toBe(200);
     expect(response.headers.get('cache-control')).toContain('no-store');
-    expect(await response.json()).toEqual({ configured: false, user: null });
+    expect(await response.json()).toEqual({
+      configured: false,
+      authMode: 'none',
+      methods: { emailPassword: false, google: false, github: false },
+      user: null,
+    });
   });
   it('refuses all saved-data reads and writes for guests', async () => {
     vi.stubEnv('DATABASE_URL', '');

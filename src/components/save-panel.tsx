@@ -1,7 +1,7 @@
 ﻿'use client';
 import Link from 'next/link';
 import { useState } from 'react';
-import { Save, Check, Download } from 'lucide-react';
+import { Save, Check } from 'lucide-react';
 import type { RandomizerPreset } from '@/lib/types';
 import { savedRecordSchema } from '@/lib/validation';
 import { useApp } from './app-provider';
@@ -48,18 +48,6 @@ export function SavePanel({
     } finally {
       setBusy(false);
     }
-  }
-  function download() {
-    const url = URL.createObjectURL(
-      new Blob([JSON.stringify({ name, kind: 'preset', data }, null, 2)], {
-        type: 'application/json',
-      }),
-    );
-    const link = document.createElement('a');
-    link.href = url;
-    link.download = 'arc-randoms-randomizer.json';
-    link.click();
-    setTimeout(() => URL.revokeObjectURL(url), 1000);
   }
   return (
     <div className="save-panel">
@@ -111,14 +99,6 @@ export function SavePanel({
           )}
         </p>
       )}
-      <button
-        className="text-button export-button"
-        disabled={!data.slots.length}
-        onClick={download}
-      >
-        <Download size={14} />
-        Export randomizer JSON
-      </button>
       {message && (
         <p className="success-message" role="status">
           <Check size={15} />

@@ -1,11 +1,16 @@
 import type { Item, Loadout, RevealSelection } from './types';
 
-export const CASE_SPIN_MS = 3_000;
-export const CASE_STAGGER_MS = 300;
+export const CASE_SPIN_MS = 5_000;
+export const CASE_STAGGER_MS = 500;
 export const CASE_HOLD_MS = 500;
 export const CASE_WINNER_INDEX = 48;
 export const CASE_CARD_WIDTH = 132;
 export const CASE_CARD_GAP = 10;
+export const DISCOVERY_STEP_MS = 75;
+export const DISCOVERY_SCAN_MS = 520;
+export function discoveryDelay(index: number): number {
+  return Math.min(Math.max(0, index) * DISCOVERY_STEP_MS, 1_200);
+}
 
 export interface RevealCard {
   item?: Item;

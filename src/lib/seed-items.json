@@ -13,7 +13,7 @@
     "image": "/items/ferro-i.png",
     "source": "https://metaforge.app/arc-raiders/database/item/ferro-i",
     "updatedAt": "2026-10-10T13:53:02.568149+00:00",
-    "attachmentSlots": ["muzzle", "stock", "underbarrel"]
+    "attachmentSlots": ["muzzle", "underbarrel", "stock"]
   },
   {
     "id": "stitcher",
@@ -29,7 +29,7 @@
     "image": "/items/stitcher-i.png",
     "source": "https://metaforge.app/arc-raiders/database/item/stitcher-i",
     "updatedAt": "2026-10-10T13:53:02.568149+00:00",
-    "attachmentSlots": ["muzzle", "stock", "underbarrel", "magazine"]
+    "attachmentSlots": ["muzzle", "underbarrel", "magazine", "stock"]
   },
   {
     "id": "burletta",
@@ -77,7 +77,7 @@
     "image": "/items/arpeggio-i.png",
     "source": "https://metaforge.app/arc-raiders/database/item/arpeggio-i",
     "updatedAt": "2026-10-10T13:53:02.568149+00:00",
-    "attachmentSlots": ["muzzle", "magazine", "stock", "underbarrel"]
+    "attachmentSlots": ["muzzle", "underbarrel", "magazine", "stock"]
   },
   {
     "id": "il-toro",
@@ -93,7 +93,7 @@
     "image": "/items/il-toro-i.png",
     "source": "https://metaforge.app/arc-raiders/database/item/il-toro-i",
     "updatedAt": "2026-10-10T13:53:02.568149+00:00",
-    "attachmentSlots": ["stock", "underbarrel", "magazine", "muzzle"]
+    "attachmentSlots": ["muzzle", "underbarrel", "magazine", "stock"]
   },
   {
     "id": "venator",
@@ -109,7 +109,7 @@
     "image": "/items/venator-i.png",
     "source": "https://metaforge.app/arc-raiders/database/item/venator-i",
     "updatedAt": "2026-10-10T13:53:02.568149+00:00",
-    "attachmentSlots": ["magazine", "underbarrel", "muzzle"]
+    "attachmentSlots": ["underbarrel", "magazine"]
   },
   {
     "id": "torrente",
@@ -141,7 +141,7 @@
     "image": "/items/osprey-i.png",
     "source": "https://metaforge.app/arc-raiders/database/item/osprey-i",
     "updatedAt": "2026-10-10T13:53:02.568149+00:00",
-    "attachmentSlots": ["muzzle", "magazine", "stock"]
+    "attachmentSlots": ["muzzle", "underbarrel", "magazine", "stock"]
   },
   {
     "id": "renegade",
@@ -173,7 +173,7 @@
     "image": "/items/tempest-i.png",
     "source": "https://metaforge.app/arc-raiders/database/item/tempest-i",
     "updatedAt": "2026-10-10T13:53:02.568149+00:00",
-    "attachmentSlots": ["muzzle", "magazine", "stock", "underbarrel"]
+    "attachmentSlots": ["muzzle", "underbarrel", "magazine"]
   },
   {
     "id": "bettina",
@@ -189,7 +189,7 @@
     "image": "/items/bettina-i.png",
     "source": "https://metaforge.app/arc-raiders/database/item/bettina-i",
     "updatedAt": "2026-10-10T13:53:02.568149+00:00",
-    "attachmentSlots": ["muzzle", "stock", "underbarrel"]
+    "attachmentSlots": ["muzzle", "underbarrel", "stock"]
   },
   {
     "id": "bobcat",
@@ -205,7 +205,7 @@
     "image": "/items/bobcat-i.png",
     "source": "https://metaforge.app/arc-raiders/database/item/bobcat-i",
     "updatedAt": "2026-10-10T13:53:02.568149+00:00",
-    "attachmentSlots": ["muzzle", "stock", "underbarrel", "magazine"]
+    "attachmentSlots": ["muzzle", "underbarrel", "magazine", "stock"]
   },
   {
     "id": "vulcano",
@@ -221,7 +221,7 @@
     "image": "/items/vulcano-i.png",
     "source": "https://metaforge.app/arc-raiders/database/item/vulcano-i",
     "updatedAt": "2026-10-10T13:53:02.568149+00:00",
-    "attachmentSlots": ["stock", "underbarrel", "magazine", "muzzle"]
+    "attachmentSlots": ["muzzle", "underbarrel", "magazine", "stock"]
   },
   {
     "id": "hullcracker",
@@ -237,7 +237,7 @@
     "image": "/items/hullcracker-i.png",
     "source": "https://metaforge.app/arc-raiders/database/item/hullcracker-i",
     "updatedAt": "2026-10-10T13:53:02.568149+00:00",
-    "attachmentSlots": ["stock", "underbarrel"]
+    "attachmentSlots": ["underbarrel", "stock"]
   },
   {
     "id": "jupiter",
@@ -883,7 +883,6 @@
       "torrente",
       "bettina",
       "bobcat",
-      "tempest",
       "vulcano",
       "aphelion-rifle",
       "hullcracker",
@@ -936,7 +935,7 @@
     "maxLevel": 1,
     "source": "https://metaforge.app/arc-raiders/database/item/aphelion-rifle",
     "updatedAt": "2026-10-10T13:53:02.568149+00:00",
-    "attachmentSlots": ["stock", "underbarrel"]
+    "attachmentSlots": ["underbarrel", "stock"]
   },
   {
     "id": "bantam",
@@ -968,7 +967,7 @@
     "maxLevel": 4,
     "source": "https://metaforge.app/arc-raiders/database/item/canto",
     "updatedAt": "2026-10-10T13:53:02.568149+00:00",
-    "attachmentSlots": ["muzzle", "magazine", "stock", "underbarrel"]
+    "attachmentSlots": ["muzzle", "underbarrel", "magazine", "stock"]
   },
   {
     "id": "dolabra",
@@ -1016,7 +1015,7 @@
     "maxLevel": 4,
     "source": "https://metaforge.app/arc-raiders/database/item/kettle-i",
     "updatedAt": "2026-10-10T13:53:02.568149+00:00",
-    "attachmentSlots": ["muzzle", "stock", "underbarrel", "magazine"]
+    "attachmentSlots": ["muzzle", "underbarrel", "magazine", "stock"]
   },
   {
     "id": "rascal",
@@ -1048,7 +1047,7 @@
     "maxLevel": 4,
     "source": "https://metaforge.app/arc-raiders/database/item/rattler-i",
     "updatedAt": "2026-10-10T13:53:02.568149+00:00",
-    "attachmentSlots": ["muzzle", "stock", "underbarrel"]
+    "attachmentSlots": ["muzzle", "underbarrel", "stock"]
   },
   {
     "id": "stiletto",
@@ -1064,7 +1063,7 @@
     "maxLevel": 4,
     "source": "https://metaforge.app/arc-raiders/database/item/stiletto",
     "updatedAt": "2026-11-18T08:25:27.782981+00:00",
-    "attachmentSlots": ["muzzle", "stock", "underbarrel"]
+    "attachmentSlots": ["muzzle", "underbarrel", "stock"]
   },
   {
     "id": "combat-mk3-flanking",
@@ -1391,7 +1390,6 @@
       "osprey",
       "renegade",
       "torrente",
-      "venator",
       "bettina",
       "bobcat",
       "tempest",
@@ -1423,7 +1421,6 @@
       "osprey",
       "renegade",
       "torrente",
-      "venator",
       "bettina",
       "bobcat",
       "tempest",
@@ -2028,7 +2025,6 @@
       "osprey",
       "renegade",
       "torrente",
-      "venator",
       "bettina",
       "bobcat",
       "tempest",
@@ -2060,7 +2056,6 @@
       "osprey",
       "renegade",
       "torrente",
-      "venator",
       "bettina",
       "bobcat",
       "tempest",
@@ -2284,7 +2279,6 @@
       "osprey",
       "renegade",
       "torrente",
-      "venator",
       "bettina",
       "bobcat",
       "tempest",
@@ -2316,7 +2310,6 @@
       "osprey",
       "renegade",
       "torrente",
-      "venator",
       "bettina",
       "bobcat",
       "tempest",
@@ -2375,7 +2368,6 @@
       "torrente",
       "bettina",
       "bobcat",
-      "tempest",
       "vulcano",
       "aphelion-rifle",
       "canto",

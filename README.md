@@ -1,6 +1,6 @@
 # Arc Randoms
 
-A free, unofficial ARC Raiders paid-kit and custom randomizer application built with Next.js, React, TypeScript, PostgreSQL, and NextAuth. Guests can configure, randomize, and export results. GitHub sign-in adds private reusable randomizer presets. Exact loadout building and account saves have been removed. Players equip generated kits manually.
+A free, unofficial ARC Raiders paid-kit and custom randomizer application built with Next.js, React, TypeScript, PostgreSQL, and Neon Auth. Guests can configure, randomize, and export results. Email/password or Google sign-in adds private reusable randomizer presets. Legacy GitHub authentication remains available as an alternative configuration. Exact loadout building and account saves have been removed. Players equip generated kits manually.
 
 ## Local setup
 
@@ -12,7 +12,7 @@ cp .env.example .env.local
 npm run dev
 ```
 
-Open http://localhost:3000. Guests work immediately, including without environment variables or PostgreSQL. The UI clearly identifies the bundled catalog and unavailable account configuration. Browser storage holds the current guest randomizer draft when available; it is not an account backup. JSON export works for guests and signed-in users.
+Open http://localhost:3000. Guests work immediately, including without environment variables or PostgreSQL. The UI clearly identifies the bundled catalog and unavailable account configuration. Browser storage holds the current guest randomizer draft when available; it is not an account backup. Generated-result JSON export works for guests and signed-in users.
 
 For a local database, Docker Compose is provided:
 
@@ -33,47 +33,77 @@ DATABASE_SSL=true
 
 Replace the example with your provider's actual connection string; keep it out of chat and Git. Environment files live in the project root, beside `package.json`. Scripts use Next.js environment-file precedence and variable expansion, including environment-specific files. Percent-encode reserved characters in connection URL credentials; a literal dollar sign in an environment-file value must be escaped as `\$` if it is not already URL-encoded. Hosted certificates are verified; provide `DATABASE_CA_CERT` for a provider-specific private CA.
 
-Then run `npm run db:migrate` and `npm run db:seed`. If a hosted transaction pooler rejects migration locks or schema operations, use the provider's direct/session connection URL for those commands. Guest kit and custom randomizers do not require a database.
+Then run `npm run db:migrate` and `npm run db:seed`. Use the provider's direct/session connection URL for migrations, which use a session advisory lock. Use a pooled URL for application traffic on Vercel. Guest kit and custom randomizers do not require a database.
 
 `.env.example` is a template and is not loaded. A `DATABASE_URL is missing` error means no nonempty connection string was found in the loaded environment. The migration command now distinguishes missing/invalid configuration, authentication, DNS/network, TLS, permissions, and changed migration files without printing credentials or raw driver errors. Connection failures also close the database pool before exiting.
 
 ## Authentication
 
-Create a [GitHub OAuth app](https://docs.github.com/en/apps/oauth-apps/building-oauth-apps/creating-an-oauth-app) with a local callback of `http://localhost:3000/api/auth/callback/github`. Add `GITHUB_ID`, `GITHUB_SECRET`, `NEXTAUTH_URL=http://localhost:3000`, and a random `NEXTAUTH_SECRET` of at least 32 characters to `.env.local`:
+The recommended setup uses [Neon Managed Better Auth](https://neon.com/docs/auth/quick-start/nextjs-api-only) through the pinned official `@neon/auth` SDK. Enable Auth in the same Neon project/branch as your app database, enable email/password and email verification, and add these private settings:
+
+```dotenv
+NEXTAUTH_URL=http://localhost:3000
+NEON_AUTH_BASE_URL=https://YOUR_AUTH_ENDPOINT/neondb/auth
+NEON_AUTH_COOKIE_SECRET=YOUR_DISTINCT_RANDOM_SECRET
+NEON_AUTH_GOOGLE_ENABLED=false
+```
+
+Copy the actual Auth URL from Neon; it is separate from `DATABASE_URL`. Generate a cookie secret of at least 32 characters once:
 
 ```sh
 node -e "console.log(require('node:crypto').randomBytes(32).toString('base64url'))"
 ```
 
-The account feature requires a migrated database and all OAuth settings. No passwords are collected. GitHub is used solely for this app's identity; never supply Embark credentials or player authentication tokens. OAuth uses state and PKCE, encrypted seven-day JWT sessions, and production Secure/HttpOnly/SameSite cookies. Sign-out clears the current browser session. Deleted users immediately lose access. See [backend details](docs/backend.md) for session revocation limits and operational security.
+Run `npm run db:migrate` to apply migration 003, then restart the app. `/signup`, `/signin`, `/verify-email`, `/forgot-password`, and `/reset-password` provide the account flows. Neon stores and hashes account passwords; the application's users table stores provider identities and profile fields. App signup/reset requests require 12–128 character passwords. No game credentials are requested.
+
+To enable Google, configure the provider in Neon and set `NEON_AUTH_GOOGLE_ENABLED=true`. The provider callback is `{NEON_AUTH_BASE_URL}/callback/google`; the application's return route is `/auth/callback`. Before production, use your own Google OAuth credentials and add the final HTTPS app origin to Neon's trusted domains. Configure and test email delivery for verification and reset links. Follow [the complete authentication setup](docs/AUTH.md) for dashboard steps, environment settings, deployment, and live checks.
+
+For the existing GitHub-only alternative, leave all `NEON_AUTH_*` settings empty, set `GITHUB_ID`, `GITHUB_SECRET`, a 32+ character `NEXTAUTH_SECRET`, and `NEXTAUTH_URL`, and register `http://localhost:3000/api/auth/callback/github` as the local GitHub callback. Existing GitHub users/presets survive migration 003. Neon and legacy GitHub identities are never merged by email; see [backend details](docs/backend.md) before changing a populated installation's auth mode.
 
 Every account-data read, update, and deletion uses server-derived user identity and ownership-scoped SQL. Writes require same-origin requests, validated JSON, bounded bodies, parameterized queries, per-account quotas, and a shared PostgreSQL rate limiter. Account responses are private and uncached. Secrets never use a `NEXT_PUBLIC_` prefix.
 
 ## App behavior
 
-- `/`: concise welcome, green/blue/pink kit cards, Custom Randomizers, JFritz acknowledgement, and optional verified video embed.
-- `/kits/green`, `/kits/blue`, `/kits/pink`: generate the complete result first. Item wheels start **0.3 seconds apart** and each spins for **three seconds**, passing 48 cards before landing. A brief 500 ms hold after the last winner precedes the equipment view. Ammo, attachments and default medical supplies appear in the completed kit without visual wheels. Skip reveal and reduced motion remain supported.
-- `/custom`: configure eligible pools, fixed items, upgrade levels, attachments, quantity ranges, and optional slots (50% inclusion). Generated results share the equipment view and staggered animation; ammo and attachments have no wheels. Experimental combinations show warnings. There is no exact-loadout builder or account save for generated results.
-- `/my-randomizers`: save, rename, edit, copy, and delete reusable randomizer presets. Legacy `/loadouts` links redirect here; historical exact-loadout records are retained without an application API.
-- `/signin`: GitHub sign-in, with guest access when account services are unconfigured.
+- `/`: concise welcome, Uncommon/Rare/Epic kit cards with Coins price tags, True Randomizer, Custom Randomizers, and the verified JFritts Games video.
+- `/kits/green`, `/kits/blue`, `/kits/pink`: generate the complete result first. Item wheels start **0.5 seconds apart** and each spins for **five seconds**, passing 48 cards before landing. A brief 500 ms hold after the last winner precedes the equipment view. Ammo, attachments and default medical supplies appear in the completed kit without visual wheels. Skip reveal and reduced motion remain supported.
+- `/true-randomizer`: all supported weapon rarities and legal weapon levels 1–4, random compatible attachments through legendary, and compatible augment/shield. A second weapon has a 50% chance per complete roll, decided once before capacity retries. Each weapon has its own level, attachments and visible wheel; there are eight or nine visible rolls including augment, shield, one medical, two grenade, and two utility. Defaults are 1–5 Herbal Bandages, 3–5 Bandages, and 3–5 Shield Rechargers. Two matching ammo stacks are supplied per weapon; shared ammo types combine their quantities. The second weapon uses a different eligible weapon when available. Extra supplies use full normal catalog pools across rarities, including Wolfpack here; novelty items and Hullcracker remain excluded. Supply quantities are 1–3, except Light Impact Grenades 3–5, stims 2–4, and Vita Shot/singletons one total each. Configuration is in `src/lib/true-randomizer.ts`. Complete-kit capacity checks apply without dropping the second weapon on a selected two-weapon roll.
+- `/custom`: configure eligible pools, fixed items, upgrade levels, attachments, quantity ranges, and optional slots (50% inclusion). Create randomizer validates the rules and opens the separate rolling page. Signed-in users can save rules here. There is no exact-loadout builder or account save for generated results.
+- `/custom/roll`: automatically roll the created rules in a full-width view, without the editor beside it. Results use the equipment interface and staggered animation; ammo and attachments have no wheels. Reroll generates another complete result, and Edit randomizer returns to the current rules. Experimental combinations show warnings. Guest rules transfer in memory even if browser storage is blocked; a stored draft also supports refresh. A direct visit without a draft offers a setup link.
+- `/my-randomizers`: save, rename, edit, copy, and delete reusable randomizer presets. Roll randomizer opens `/custom/roll?id=<uuid>` using only the signed-in account's records; Edit opens setup separately. Legacy `/loadouts` links redirect here; historical exact-loadout records are retained without an application API.
+- `/signup`, `/signin`: Neon email/password accounts and optional Google sign-in, or the configured legacy GitHub alternative. Guests remain welcome.
+- `/verify-email`, `/forgot-password`, `/reset-password`: email verification codes and password recovery. Verification links return through `/auth/callback`.
 
-| Kit   | Default medical supplies (no wheels)                 | Additional medical / utility / grenade                 | Ammo     |
-| ----- | ---------------------------------------------------- | ------------------------------------------------------ | -------- |
-| Green | 3 Bandages, 2 Shield Rechargers                      | One separate selection per category, quantity 1 each   | 1 stack  |
-| Blue  | 2 Herbal Bandages, 3 Bandages, 4 Shield Rechargers   | One separate selection per category, quantity 1–2 each | 2 stacks |
-| Pink  | 3–5 Herbal Bandages, 5 Bandages, 5 Shield Rechargers | One separate selection per category, quantity 1–3 each | 3 stacks |
+Paid-kit pages and True Randomizer start automatically when opened, including through the homepage and tier switcher. There is no separate initial roll button. The page briefly shows loading when its item pools are still arriving; catalog failure uses the bundled fallback. A completed result offers a whole-kit reroll, and generation errors offer Try again. Homepage selections unlock optional sound during the navigation gesture. Direct page loads roll without forcing browser-blocked audio; reroll or sound controls can enable it. Prefetching and unrelated account/catalog updates do not create extra rolls.
 
-Light Impact Grenades give 3–5 and stims (Adrenaline Shots) give 2–4 when selected in paid kits, overriding the category's usual quantity. Their current pools are in the green kit. Custom presets retain their own configured quantity ranges. Vita Shot is capped at one whenever selected. Every paid kit has exactly one level-one weapon and same-tier augment, plus a compatible shield. Pink shields are medium or compatible heavy. Hullcracker, novelty food/drinks, musical instruments, cameras, and similar novelty equipment are excluded from random selection. The curated medical pools use ordinary bandages, shield recovery, Vita items, and defibrillators.
+| Kit      | Default medical supplies (no wheels)                 | Additional medical / utility / grenade                 | Ammo     |
+| -------- | ---------------------------------------------------- | ------------------------------------------------------ | -------- |
+| Uncommon | 3 Bandages, 2 Shield Rechargers                      | One separate selection per category, quantity 1 each   | 1 stack  |
+| Rare     | 2 Herbal Bandages, 3 Bandages, 4 Shield Rechargers   | One separate selection per category, quantity 1–2 each | 2 stacks |
+| Epic     | 3–5 Herbal Bandages, 5 Bandages, 5 Shield Rechargers | One separate selection per category, quantity 1–3 each | 3 stacks |
+
+The displayed kit names/prices are **Uncommon: 20,000 Coins**, **Rare: 35,000 Coins**, and **Epic: 50,000 Coins**, configured together in `src/lib/kit-presentation.ts`. These are the operator-requested kit prices, separate from the generated equipment's estimated sell value. Internal green/blue/pink identifiers preserve existing routes, rarity rules and presets. The app displays no payment or purchase flow. Both kit prices and estimated equipment values use the game's Coins icon, cached locally with provenance in [SOURCES.md](docs/SOURCES.md).
+
+Light Impact Grenades give 3–5 and stims (Adrenaline Shots) give 2–4 when selected, overriding the category's usual quantity. Custom presets retain their own configured ranges. Vita Shot is capped at one total across paid supply slots. Every paid kit has exactly one level-one weapon and one augment matching its rarity: Uncommon uses green, Rare blue, and Epic pink. Epic includes light-only pink augments and supplies a light shield only when one is selected; every other Epic augment receives a compatible medium or heavy shield. Higher kits retain lower supply choices. Supplies lose 15% relative weight for each rarity step below the kit (`0.85 ** distance`); Epic doubles the resulting weight for blue grenades and gadgets, including mines and bonus random-supply slots. Blue medical items receive no extra boost. Snap Hook remains a nominal 1% per eligible roll. These are per-item weights; actual outcomes also depend on compatibility and capacity. Hullcracker, Emperor Beacon and novelty food/drinks, instruments, cameras and toys remain excluded.
+
+Rare has one bonus random-supply roll, and Epic has two, mixing usable medical items, grenades, mines and utilities across all rarities. They use quantities 1–2 and 1–3 respectively, with the special ranges and caps above. Automatic white bandages and Shield Rechargers stay outside these pools. Each bonus has its own wheel. Migration 004 enables these mixed categories in PostgreSQL; pool labels and weights round-trip through JSONB metadata. Epic's grenade roll now includes every eligible grenade, mine and trap except its previously excluded Wolfpack.
+
+Rascal is excluded from the blue paid-kit weapon pool.
+
+All kit utility pools include barricades, door blockers, smoke, stims, Crash Mats, Noisemakers, and suitable mines. Uncommon can roll Gas/Pulse Mines; Rare adds Explosive/Jolt Mines and Zipline; Epic adds Deadline and Snap Hook. Mines occupy the utility roll without changing their catalog category or existing custom preset slots. Configurable `itemWeights` apply to equipment and supplies; omitted entries weigh one, and zero excludes an item.
+
+Epic's extra healing pool includes Herbal Bandages, Sterilized Bandages, Vita Shot, Vita Spray, Defibrillator, and Surge Shield Recharger. Rolled herbals add to defaults, including when selected in bonus slots. Default white bandages and Shield Rechargers stay outside the wheels. Wolfpack is excluded from Epic paid kits, including overridden/cached pools, and remains available to True/Custom Randomizers. Pink supplies with a catalog stack limit of one are capped at one total per item, including Deadline, Vita Spray and Snap Hook. The shared cap prevents duplicates across ordinary and bonus pools; bonus singleton supplies are also capped at one in Rare. Custom presets retain their configured ranges.
 
 Weapon attachments are generated silently per verified hardpoint. Maximum rarity is common (grey) for green kits, uncommon (green) for blue kits, and rare (blue) for pink kits. Each hardpoint first has a 65% attachment-selection chance, followed by rarity weights: none 40, common 50, uncommon 15, rare 1 (eligible tiers only). Rarity is selected before an item, so adding more blue choices never increases their probability. With all groups eligible, blue is approximately 0.61% per hardpoint. Duplicate hardpoints and incompatible modifications are excluded. Settings are configurable in the kit definitions.
 
 Equipped attachments appear inside each weapon panel with their item pictures, names, hardpoints, and rarity colors. This includes secondary weapons in custom results. Missing images use the existing labeled fallback.
 
-Sound is optional and initially muted. Keyboard navigation, result focus, reveal skipping, reduced motion, and responsive layouts are supported. Fonts and seeded item art are local. YouTube loads only after pressing play through its privacy-enhanced embed host.
+Sound starts enabled and begins after a roll or sound-toggle interaction, following browser autoplay rules. The header mute button remembers the player's choice. Original synthesized industrial sounds add mechanical spin ticks, rarity-based landing tones and final item-discovery chimes. Completed equipment uses staggered scanning lines and corner brackets; reduced motion shows items immediately with a brief completion sound. Skipping a reveal cancels its spin audio, hidden tabs stop scheduled audio, and browsers without Web Audio can still generate kits. Keyboard navigation, result focus, reveal skipping and responsive layouts are supported. Fonts and seeded item art are local. YouTube loads only after pressing play through its privacy-enhanced embed host.
 
 ## Catalog, sources, and configurable policies
 
-`src/lib/seed-items.json` is the reviewed development snapshot. `src/lib/catalog.ts` defines default tier pools/quantity bounds. PostgreSQL `kit_definitions` and ordered `kit_pools` can override matching policy revisions without rebuilding. Migration 002 adds per-pool metadata for quantity caps, item-specific `quantityRanges` and default supplies. Run `npm run db:migrate` and `npm run db:seed` when upgrading an existing installation. Older cached policy revisions automatically use the current bundled rules until reseeded. **Ammo bounds in paid definitions count full ammunition stacks; all other bounds count individual items.** A preset's quantity bounds always count individual items. The engine converts totals to physical stacks using each item's stack limit.
+`src/lib/seed-items.json` is the reviewed development snapshot. `src/lib/catalog.ts` defines default tier pools/quantity bounds. PostgreSQL `kit_definitions` and ordered `kit_pools` can override matching policy revisions without rebuilding. Migration 002 adds per-pool metadata for quantity caps, item-specific `quantityRanges`, `itemWeights` and default supplies. Run `npm run db:migrate` and `npm run db:seed` when upgrading an existing installation. Older cached policy revisions automatically use the current bundled rules until reseeded. **Ammo bounds in paid definitions count full ammunition stacks; all other bounds count individual items.** A preset's quantity bounds always count individual items. The engine converts totals to physical stacks using each item's stack limit.
+
+For a kit-policy-only update on an already seeded database, run `npm run db:migrate`, then `npm run db:seed:kits`. This transaction replaces the three kit definitions and their pools while preserving cached item edits and all account data. Migration 004 adds the mixed random category; existing data remains intact.
 
 The documented public [MetaForge API](https://metaforge.app/arc-raiders/api) is the only optional upstream data integration. Its [usage rules](https://metaforge.app/api-access) require attribution, local caching, a named User-Agent, and respect for rate limits; commercial use requires the appropriate permission/tier. The app displays a visible MetaForge link and never fetches upstream on a page view.
 
@@ -93,7 +123,7 @@ The snapshot includes standard base weapons across all rarities, standard augmen
 - Values use public catalog sell values. Upgrade values are an **estimate of +35% of base value per level**, not verified upgrade prices or live market quotations. The UI labels totals as estimates.
 - Verified attachment compatibility is available only for a curated subset. Other modifications show an explicit “unverified” warning. Inference about hardpoint conflicts is also documented; check the game before equipping. Only reusable randomizer rules are saved; generated exact results can be exported.
 - Atomic generation searches compatible combinations with bounded attempts, reduces supply quantities only to configured minima when necessary, and returns a readable error if no complete kit fits. It never silently drops required categories or returns a partial kit.
-- The exact official JFritz upload **could not be verified**. The homepage uses the requested configurable placeholder. After verifying the uploader and title, set `NEXT_PUBLIC_JFRITZ_VIDEO_ID` to its 11-character YouTube ID and rebuild. No guessed video is embedded.
+- The operator-configured JFritts Games upload was verified through YouTube metadata as “This Will END the FREE KIT Epidemic!” (`HHL75bBPtGc`). It is the default when `NEXT_PUBLIC_JFRITZ_VIDEO_ID` is unset. The setting accepts a bare ID or official HTTPS YouTube URL; malformed explicit values show an unavailable state. The original requested title was not established as a prior title. The privacy-enhanced player loads on click and supplies an official watch link. See [source notes](docs/SOURCES.md).
 - ARC Raiders names, official wordmark, and item renderings belong to their respective owners. Original Arc Randoms branding, landscape, card treatment, and equipment interface do not copy the game's UI. Source provenance is documented; no blanket asset redistribution license is claimed.
 
 ## Verification
@@ -107,14 +137,14 @@ npm run test:e2e
 
 Unit/property tests cover paid rarity, exactly one level-one weapon, compatibility, matching ammo, stacks/capacity/weight, empty or impossible pools, and custom randomization. PGlite runs the actual PostgreSQL migration, idempotent seed, foreign keys, owner-scoped CRUD, SQL parameterization, cascade deletion, quotas, and mutation throttling. It is PostgreSQL compiled to WebAssembly, not a mocked SQL parser.
 
-Playwright uses installed Google Chrome (`channel: chrome`); install Chrome or run `npx playwright install chrome` on your test host. It starts the **production** server after `npm run build` (or reuses an existing one locally). Browser tests cover responsive layouts, guest flows, staggered three-second reveals, non-animated ammo, default supplies and attachments, reduced motion, presets, export, and client saved-record CRUD using explicitly mocked signed-in API responses. They do not assert that real GitHub credentials or a hosted PostgreSQL deployment have been exercised. Reports are written to ignored `playwright-report/` and `test-results/` directories.
+Playwright uses installed Google Chrome (`channel: chrome`); install Chrome or run `npx playwright install chrome` on your test host. It starts a fresh **production** server after `npm run build` on port 3100 (`PLAYWRIGHT_PORT` can override it), avoiding stale development servers. Browser tests cover responsive layouts, guest flows, staggered five-second reveals, non-animated ammo, default supplies and attachments, reduced motion, presets, export, signup, verification, login/logout, Google redirect wiring, and password recovery. Authentication browser tests explicitly mock provider/account API responses while using the real frontend SDK. SQL isolation and migration tests use actual PostgreSQL statements in PGlite. Live email delivery and Google/GitHub callbacks require the separately configured services. Reports are written to ignored `playwright-report/` and `test-results/` directories.
 
 ## Deploy to Vercel
 
 1. Put this source and lockfile in a Git repository and import it into Vercel. Use the Next.js framework preset, Node 24, install command `npm ci`, and build command `npm run build`. No static export or custom adapter is needed. See [Vercel's Next.js deployment guidance](https://vercel.com/kb/guide/nextjs-on-vercel-vs-netlify).
 2. Provision a PostgreSQL database and add a pooled `DATABASE_URL` to the project's Production environment. Use a provider whose certificate validates against the platform trust store; provide `DATABASE_CA_CERT` for a private CA. Production connections always verify TLS. Do not disable certificate verification.
 3. From a trusted terminal with the target database environment, run `npm run db:migrate` and `npm run db:seed` once before enabling account use. Migrations are deliberately separate from builds to avoid surprise production schema changes. Back up the database before future migrations/reseeds.
-4. Register a production GitHub OAuth app for the final domain, callback `https://your-domain/api/auth/callback/github`. Set `GITHUB_ID`, `GITHUB_SECRET`, a fresh `NEXTAUTH_SECRET`, and `NEXTAUTH_URL=https://your-domain`. Configure preview deployments with separate credentials/database or leave account settings absent. Do not share production data with untrusted previews.
+4. Follow [Neon Auth setup](docs/AUTH.md). Set `NEXTAUTH_URL=https://your-domain`, `NEON_AUTH_BASE_URL`, `NEON_AUTH_COOKIE_SECRET`, and the Google flag in Vercel. Register your app origin in Neon and your Neon callback with Google. The legacy GitHub-only configuration is also documented. Use separate auth/database branches for previews; do not share production data with untrusted previews.
 5. Optionally set the verified JFritz video ID and MetaForge contact URL. Vercel [environment changes apply to new deployments](https://vercel.com/docs/environment-variables); redeploy after changing them. Public video configuration is baked into the client build.
 6. Deploy, then smoke-test the real sign-in callback, two separate accounts, save/edit/rename/delete, all paid tiers, guest randomization, and catalog fallbacks. Check server logs without adding credential/session logging. Use `npm run catalog:sync` explicitly when reviewing a data update.
 

@@ -5,7 +5,7 @@ import './globals.css';
 
 export const metadata: Metadata = {
   title: { default: 'Arc Randoms — ARC Raiders Randomizers', template: '%s | Arc Randoms' },
-  description: 'Unofficial ARC Raiders paid kit and custom randomizers.',
+  description: 'Unofficial ARC Raiders paid kits, True Randomizer and custom randomizers.',
   robots: { index: true, follow: true },
 };
 export const viewport: Viewport = { themeColor: '#111413', width: 'device-width', initialScale: 1 };

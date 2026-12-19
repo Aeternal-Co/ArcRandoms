@@ -21,8 +21,8 @@ describe('individual case reveals', () => {
       eligibleItemIds: ['burletta', 'arpeggio'],
     };
     const strip = createRevealStrip(selection, CATALOG);
-    expect(CASE_SPIN_MS).toBe(3000);
-    expect(CASE_STAGGER_MS).toBe(300);
+    expect(CASE_SPIN_MS).toBe(5000);
+    expect(CASE_STAGGER_MS).toBe(500);
     expect(CASE_HOLD_MS).toBe(500);
     expect(CASE_WINNER_INDEX).toBeGreaterThanOrEqual(40);
     expect(strip.filter((card) => card.winner)).toHaveLength(1);

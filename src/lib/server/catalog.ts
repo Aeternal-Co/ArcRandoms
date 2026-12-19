@@ -36,6 +36,7 @@ export const catalogItemSchema = z.object({
   updatedAt: z.string(),
 });
 const quantityCapsSchema = z.record(z.string(), z.number().int().positive().max(999));
+const itemWeightsSchema = z.record(z.string(), z.number().finite().nonnegative());
 const quantityRangesSchema = z.record(
   z.string(),
   z
@@ -47,12 +48,14 @@ const quantityRangesSchema = z.record(
 );
 const poolSchema = z
   .object({
-    category: catalogItemSchema.shape.category,
+    category: catalogItemSchema.shape.category.or(z.literal('random')),
+    label: z.string().trim().min(1).max(60).optional(),
     itemIds: z.array(z.string()),
     min: z.number().int().positive(),
     max: z.number().int().positive(),
     quantityCaps: quantityCapsSchema.optional(),
     quantityRanges: quantityRangesSchema.optional(),
+    itemWeights: itemWeightsSchema.optional(),
     isDefault: z.boolean().optional(),
   })
   .refine((pool) => pool.max >= pool.min);
@@ -116,14 +119,17 @@ export function restoreKitDefinitions(
       continue;
     }
     definition.attachmentPolicy ??= reviewed.attachmentPolicy;
+    definition.name = reviewed.name;
     const rows = pools.filter((pool) => pool.kit_definition_id === row.id);
     if (rows.length) {
       const groups = new Map<number, KitDefinition['pools'][number]>();
       for (const pool of rows) {
         const metadata = z
           .object({
+            label: z.string().trim().min(1).max(60).optional(),
             quantityCaps: quantityCapsSchema.optional(),
             quantityRanges: quantityRangesSchema.optional(),
+            itemWeights: itemWeightsSchema.optional(),
             isDefault: z.boolean().optional(),
           })
           .parse(pool.metadata ?? {});
@@ -132,9 +138,11 @@ export function restoreKitDefinitions(
           min: pool.minimum_quantity,
           max: pool.maximum_quantity,
           itemIds: [],
+          label: metadata.label ?? definition.pools[pool.pool_index]?.label,
           isDefault: metadata.isDefault ?? definition.pools[pool.pool_index]?.isDefault,
           quantityRanges:
             metadata.quantityRanges ?? definition.pools[pool.pool_index]?.quantityRanges,
+          itemWeights: metadata.itemWeights ?? definition.pools[pool.pool_index]?.itemWeights,
           ...((metadata.quantityCaps ?? definition.pools[pool.pool_index]?.quantityCaps)
             ? {
                 quantityCaps:

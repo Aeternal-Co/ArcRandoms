@@ -6,6 +6,7 @@ import { AudioLines, VolumeX, Menu, X, LogOut } from 'lucide-react';
 import { signOut } from 'next-auth/react';
 import { useState } from 'react';
 import { useApp } from './app-provider';
+import { authClient } from '@/lib/auth-client';
 
 export function Brand() {
   return (
@@ -25,6 +26,22 @@ export function Header() {
   const pathname = usePathname();
   const { account, muted, toggleMute } = useApp();
   const [open, setOpen] = useState(false);
+  const [signingOut, setSigningOut] = useState(false);
+  const [signOutError, setSignOutError] = useState('');
+  async function logout() {
+    setSigningOut(true);
+    setSignOutError('');
+    try {
+      if (account.authMode === 'neon') {
+        const result = await authClient.signOut();
+        if (result.error) throw result.error;
+        window.location.assign('/');
+      } else await signOut({ callbackUrl: '/' });
+    } catch {
+      setSigningOut(false);
+      setSignOutError('Unable to sign out. Please try again.');
+    }
+  }
   return (
     <header className="site-header">
       <div className="header-inner">
@@ -69,9 +86,10 @@ export function Header() {
           {account.user ? (
             <button
               className="button button-small button-outline"
-              onClick={() => void signOut({ callbackUrl: '/' })}
+              disabled={signingOut}
+              onClick={() => void logout()}
             >
-              <LogOut size={14} /> Sign Out
+              <LogOut size={14} /> {signingOut ? 'Signing out…' : 'Sign Out'}
             </button>
           ) : (
             <Link className="button button-small button-outline" href="/signin">
@@ -79,6 +97,11 @@ export function Header() {
             </Link>
           )}
         </nav>
+        {signOutError && (
+          <p className="error-message" role="alert">
+            {signOutError}
+          </p>
+        )}
       </div>
     </header>
   );

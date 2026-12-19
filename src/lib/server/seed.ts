@@ -55,6 +55,11 @@ export async function seedDatabase(client: Database) {
         [item.id, rule.target ?? null, rule.type, JSON.stringify(rule.data)],
       );
   }
+  await seedKitDefinitions(client);
+}
+
+/** Refresh only kit policies, retaining cached item edits and every account record. */
+export async function seedKitDefinitions(client: Database) {
   for (const definition of Object.values(KIT_DEFINITIONS)) {
     const result = await client.query<{ id: string }>(
       `INSERT INTO kit_definitions (tier,name,description,data) VALUES ($1,$2,$3,$4::jsonb) ON CONFLICT (tier) DO UPDATE SET name=EXCLUDED.name,description=EXCLUDED.description,data=EXCLUDED.data,updated_at=now() RETURNING id`,
@@ -74,8 +79,10 @@ export async function seedDatabase(client: Database) {
             pool.min,
             pool.max,
             JSON.stringify({
+              label: pool.label,
               quantityCaps: pool.quantityCaps,
               quantityRanges: pool.quantityRanges,
+              itemWeights: pool.itemWeights,
               isDefault: pool.isDefault,
             }),
           ],

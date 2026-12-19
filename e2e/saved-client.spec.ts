@@ -1,6 +1,7 @@
 import { test, expect } from '@playwright/test';
 
 test('signed-in clients save, rename, edit, and delete only randomizer rules', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
   const id = '00000000-0000-4000-8000-000000000001';
   type RecordValue = {
     id: string;
@@ -13,7 +14,12 @@ test('signed-in clients save, rename, edit, and delete only randomizer rules', a
   let record: RecordValue | null = null;
   await page.route('**/api/account', (route) =>
     route.fulfill({
-      json: { configured: true, user: { id: 'account-a', name: 'Test', email: null } },
+      json: {
+        configured: true,
+        authMode: 'github',
+        methods: { emailPassword: false, google: false, github: true },
+        user: { id: 'account-a', name: 'Test', email: null },
+      },
     }),
   );
   await page.route('**/api/saved**', async (route) => {
@@ -50,11 +56,24 @@ test('signed-in clients save, rename, edit, and delete only randomizer rules', a
   ).toBeVisible();
   await page.getByRole('link', { name: 'View My Randomizers', exact: true }).click();
   await expect(page.getByRole('heading', { name: 'My rules', exact: true })).toBeVisible();
+  await page.getByRole('link', { name: 'Roll randomizer', exact: true }).click();
+  await expect(page).toHaveURL(new RegExp(`/custom/roll\\?id=${id}$`));
+  await expect(
+    page.getByLabel('Your custom randomizer result is ready', { exact: true }),
+  ).toBeVisible();
+  await expect(page.locator('.preset-slot')).toHaveCount(0);
+  await page.getByRole('button', { name: 'Edit randomizer', exact: true }).click();
+  await expect(page.locator('.preset-slot')).toHaveCount(7);
+  await expect(page.getByLabel('Name', { exact: true })).toHaveValue('My rules');
+  await page
+    .getByRole('navigation')
+    .getByRole('link', { name: 'My Randomizers', exact: true })
+    .click();
   await page.getByRole('button', { name: 'Rename My rules', exact: true }).click();
   await page.getByLabel('New name', { exact: true }).fill('Changed rules');
   await page.getByRole('button', { name: 'Save new name' }).click();
   await expect(page.getByRole('heading', { name: 'Changed rules', exact: true })).toBeVisible();
-  await page.getByRole('link', { name: 'Edit & roll', exact: true }).click();
+  await page.getByRole('link', { name: 'Edit', exact: true }).click();
   await expect(page.locator('.preset-slot')).toHaveCount(7);
   await expect(page.getByLabel('Name', { exact: true })).toHaveValue('Changed rules');
   await page

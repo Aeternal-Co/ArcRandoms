@@ -1,9 +1,13 @@
 'use client';
-import { Backpack, Coins, Shield, Weight, AlertTriangle, Crosshair, Puzzle } from 'lucide-react';
+import { useEffect, type CSSProperties } from 'react';
+import { Backpack, Shield, Weight, AlertTriangle, Crosshair, Puzzle } from 'lucide-react';
 import { analyzeLoadout } from '@/lib/engine';
 import type { Item, Loadout, LoadoutEntry } from '@/lib/types';
 import { useApp } from './app-provider';
 import { ItemArt } from './item-art';
+import { discoveryDelay, DISCOVERY_SCAN_MS } from '@/lib/reveal';
+import { KIT_PRESENTATION } from '@/lib/kit-presentation';
+import { CoinAmount } from './coin-amount';
 
 type Equipped = { entry: LoadoutEntry; item: Item };
 
@@ -39,7 +43,7 @@ function WeaponAttachments({ weapon, items }: { weapon: Equipped; items: Item[] 
 }
 
 export function Equipment({ loadout, scanning = false }: { loadout: Loadout; scanning?: boolean }) {
-  const { items } = useApp();
+  const { items, discoveryAudio } = useApp();
   const analysis = analyzeLoadout(loadout, items);
   const equipment: Record<'weapon' | 'augment' | 'shield', Equipped[]> = {
     weapon: [],
@@ -83,6 +87,36 @@ export function Equipment({ loadout, scanning = false }: { loadout: Loadout; sca
   }
   const emptySlots = Math.max(0, Math.min(24, analysis.capacity) - stackCount);
   const primary = equipment.weapon[0];
+  const equippedItems = [
+    primary,
+    equipment.augment[0],
+    equipment.shield[0],
+    ...equipment.weapon.slice(1),
+  ].filter((slot): slot is Equipped => Boolean(slot));
+  function discoveryProps(index: number, item?: Item) {
+    return scanning && item
+      ? {
+          'data-discovery': true,
+          style: {
+            '--discovery-delay': `${discoveryDelay(index)}ms`,
+            '--discovery-duration': `${DISCOVERY_SCAN_MS}ms`,
+          } as CSSProperties,
+        }
+      : {};
+  }
+  useEffect(() => {
+    if (!scanning) return;
+    const media = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const stop = discoveryAudio(
+      [...equippedItems.map((slot) => slot.item.rarity), ...stacks.map((slot) => slot.item.rarity)],
+      media.matches,
+    );
+    media.addEventListener('change', stop);
+    return () => {
+      stop();
+      media.removeEventListener('change', stop);
+    };
+  }, [loadout, scanning, discoveryAudio]);
   return (
     <section className={`equipment ${scanning ? 'scanning' : ''}`} aria-label="Loadout equipment">
       <div className="equipment-header">
@@ -91,12 +125,20 @@ export function Equipment({ loadout, scanning = false }: { loadout: Loadout; sca
           <span>RAID MANIFEST</span>
         </div>
         <span className="equipment-status">
-          {loadout.tier ? `${loadout.tier.toUpperCase()} KIT` : 'RANDOMIZER RESULT'} / READY
+          {loadout.mode === 'true-randomizer'
+            ? 'TRUE RANDOMIZER'
+            : loadout.tier
+              ? `${KIT_PRESENTATION[loadout.tier].name.toUpperCase()} KIT`
+              : 'RANDOMIZER RESULT'}{' '}
+          / READY
         </span>
       </div>
       <div className="equipment-body">
         <div className="equipped-grid">
-          <div className={`weapon-slot rarity-${primary?.item.rarity ?? 'common'}`}>
+          <div
+            className={`weapon-slot rarity-${primary?.item.rarity ?? 'common'}`}
+            {...discoveryProps(0, primary?.item)}
+          >
             <div className="slot-label">
               PRIMARY WEAPON <span>01</span>
             </div>
@@ -134,7 +176,11 @@ export function Equipment({ loadout, scanning = false }: { loadout: Loadout; sca
               const slot = equipment[category][0];
               const Icon = category === 'augment' ? Backpack : Shield;
               return (
-                <div className={`gear-slot rarity-${slot?.item.rarity ?? 'common'}`} key={category}>
+                <div
+                  className={`gear-slot rarity-${slot?.item.rarity ?? 'common'}`}
+                  key={category}
+                  {...discoveryProps(equippedItems.indexOf(slot), slot?.item)}
+                >
                   <span className="slot-label">{category.toUpperCase()}</span>
                   {slot ? (
                     <>
@@ -159,14 +205,18 @@ export function Equipment({ loadout, scanning = false }: { loadout: Loadout; sca
             })}
           </div>
         </div>
-        {equipment.weapon.slice(1).map(({ entry, item }, index) => (
-          <div className={`extra-weapon rarity-${item.rarity}`} key={index}>
-            <ItemArt item={item} />
+        {equipment.weapon.slice(1).map((weapon, index) => (
+          <div
+            className={`extra-weapon rarity-${weapon.item.rarity}`}
+            key={index}
+            {...discoveryProps(equippedItems.indexOf(weapon), weapon.item)}
+          >
+            <ItemArt item={weapon.item} />
             <div className="secondary-weapon-info">
               <strong>
-                Secondary · {item.name} · Level {entry.level ?? 1}
+                Secondary · {weapon.item.name} · Level {weapon.entry.level ?? 1}
               </strong>
-              <WeaponAttachments weapon={{ entry, item }} items={items} />
+              <WeaponAttachments weapon={weapon} items={items} />
             </div>
           </div>
         ))}
@@ -182,6 +232,7 @@ export function Equipment({ loadout, scanning = false }: { loadout: Loadout; sca
               className={`inventory-item rarity-${item.rarity}`}
               key={`${item.id}-${index}`}
               title={details || item.name}
+              {...discoveryProps(equippedItems.length + index, item)}
             >
               <span className="inventory-quantity">×{quantity}</span>
               <ItemArt item={item} />
@@ -220,9 +271,9 @@ export function Equipment({ loadout, scanning = false }: { loadout: Loadout; sca
           </span>
         </div>
         <div className="total-value">
-          <Coins size={17} />
+          <CoinAmount amount={analysis.totalValue} />
           <span>
-            {analysis.totalValue.toLocaleString()} <small>est. value</small>
+            <small>est. value</small>
           </span>
         </div>
       </div>

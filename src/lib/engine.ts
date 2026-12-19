@@ -1,8 +1,16 @@
-import { CATALOG, KIT_DEFINITIONS, isBannedWeapon, isRandomItemEligible } from './catalog';
+import {
+  CATALOG,
+  KIT_DEFINITIONS,
+  isBannedWeapon,
+  isPaidPoolItemEligible,
+  isRandomItemEligible,
+} from './catalog';
+import { canEquipAttachment, weaponAttachmentSlots } from './weapon-attachments';
 import type {
   AttachmentPolicy,
   Item,
   KitDefinition,
+  KitPool,
   KitTier,
   Loadout,
   LoadoutAnalysis,
@@ -36,6 +44,7 @@ const LABELS = {
   medical: 'Medical supplies',
   grenade: 'Grenade',
   utility: 'Utility',
+  random: 'Random item',
   attachment: 'Attachment',
 };
 
@@ -59,6 +68,20 @@ function pick<T>(pool: T[], rng: Random): T {
     );
   return pool[integer(0, pool.length - 1, rng)];
 }
+function pickWeighted(
+  items: Item[],
+  weights: Record<string, number> | undefined,
+  rng: Random,
+): Item {
+  if (!weights) return pick(items, rng);
+  const total = items.reduce((sum, item) => sum + (weights[item.id] ?? 1), 0);
+  let ticket = sample(rng) * total;
+  for (const item of items) {
+    ticket -= weights[item.id] ?? 1;
+    if (ticket < 0) return item;
+  }
+  return items[items.length - 1];
+}
 function shuffled<T>(pool: T[], rng: Random): T[] {
   const result = [...pool];
   for (let i = result.length - 1; i > 0; i--) {
@@ -66,6 +89,21 @@ function shuffled<T>(pool: T[], rng: Random): T[] {
     [result[i], result[j]] = [result[j], result[i]];
   }
   return result;
+}
+function weightedOrder(
+  items: Item[],
+  weights: Record<string, number> | undefined,
+  rng: Random,
+): Item[] {
+  if (!weights) return shuffled(items, rng);
+  const remaining = [...items];
+  const ordered: Item[] = [];
+  while (remaining.length) {
+    const chosen = pickWeighted(remaining, weights, rng);
+    ordered.push(chosen);
+    remaining.splice(remaining.indexOf(chosen), 1);
+  }
+  return ordered;
 }
 function bounds(min: number, max: number, label: string, lower = 1): void {
   if (
@@ -129,12 +167,12 @@ export function rollPaidAttachments(
   }
   const attachments: string[] = [];
   const reveals: RevealSelection[] = [];
-  for (const hardpoint of [...new Set(weapon.attachmentSlots ?? [])]) {
+  for (const hardpoint of weaponAttachmentSlots(weapon)) {
     const eligible = catalog.filter(
       (item) =>
         item.category === 'attachment' &&
         item.attachmentSlot === hardpoint &&
-        item.compatibleWeapons?.includes(weapon.id) &&
+        canEquipAttachment(weapon, item) &&
         RARITIES.indexOf(item.rarity) <= RARITIES.indexOf(policy.maxRarity) &&
         (policy.weights[item.rarity] ?? 0) > 0,
     );
@@ -274,7 +312,7 @@ export function analyzeLoadout(loadout: Loadout, catalog: Item[] = CATALOG): Loa
           warnings.push(
             `${attachment.name}: weapon compatibility is unverified in this catalog snapshot. Check the game before equipping.`,
           );
-        if (attachment.compatibleWeapons && !attachment.compatibleWeapons.includes(item.id))
+        if (attachment.compatibleWeapons && !canEquipAttachment(item, attachment))
           warnings.push(`${attachment.name} is incompatible with ${item.name}.`);
         if (attachment.attachmentSlot && occupied.has(attachment.attachmentSlot))
           warnings.push(
@@ -337,16 +375,25 @@ export function generatePaidKit(
       bounds(cap, cap, `${pool.category} per-item quantity cap`);
     for (const range of Object.values(pool.quantityRanges ?? {}))
       bounds(range.min, range.max, `${pool.category} per-item quantity range`);
+    if (pool.itemWeights !== undefined) {
+      if (
+        !pool.itemWeights ||
+        typeof pool.itemWeights !== 'object' ||
+        Array.isArray(pool.itemWeights) ||
+        Object.values(pool.itemWeights).some((weight) => !Number.isFinite(weight) || weight < 0)
+      )
+        throw new EngineError('Item weights must be non-negative finite numbers.');
+    }
     const items = [...new Set(pool.itemIds)]
       .map((id) => byId.get(id))
       .filter(
         (item): item is Item =>
           !!item &&
-          item.category === pool.category &&
-          isRandomItemEligible(item) &&
-          !isBannedWeapon(item) &&
-          (!['weapon', 'augment'].includes(pool.category) || item.rarity === tier),
+          isPaidPoolItemEligible(item, pool.category, tier) &&
+          (pool.itemWeights?.[item.id] ?? 1) > 0,
       );
+    if (!Number.isFinite(items.reduce((sum, item) => sum + (pool.itemWeights?.[item.id] ?? 1), 0)))
+      throw new EngineError('The total supply item weight must be finite.');
     if (!items.length)
       throw new EngineError(
         `The ${tier} ${pool.category} pool has no eligible items. Update its catalog or kit configuration.`,
@@ -384,7 +431,8 @@ export function generatePaidKit(
   ): RevealSelection => ({
     id: `pool-${pool.poolIndex}`,
     label:
-      candidates.length === 1 && !EQUIPPED.has(item.category) ? item.name : LABELS[item.category],
+      pool.label ??
+      (candidates.length === 1 && !EQUIPPED.has(item.category) ? item.name : LABELS[pool.category]),
     itemId: item.id,
     quantity,
     eligibleItemIds: candidates.map((candidate) => candidate.id),
@@ -393,9 +441,20 @@ export function generatePaidKit(
     kind: 'item',
     isDefault: pool.isDefault ?? false,
   });
+  const remainingSupply = (item: Item, category: KitPool['category'], entries: LoadoutEntry[]) => {
+    const totalCap =
+      item.id === 'vita-shot' ||
+      (item.stackSize === 1 && (tier === 'pink' || category === 'random'))
+        ? 1
+        : MAX_QUANTITY;
+    return (
+      totalCap -
+      entries.reduce((sum, entry) => sum + (entry.itemId === item.id ? entry.quantity : 0), 0)
+    );
+  };
   let attempts = 0;
-  for (const weapon of shuffled(weaponPool.items, rng)) {
-    for (const augment of shuffled(augmentPool.items, rng)) {
+  for (const weapon of weightedOrder(weaponPool.items, weaponPool.itemWeights, rng)) {
+    for (const augment of weightedOrder(augmentPool.items, augmentPool.itemWeights, rng)) {
       if (
         !Number.isSafeInteger(augment.capacity) ||
         augment.capacity! < 0 ||
@@ -403,14 +462,21 @@ export function generatePaidKit(
         augment.weightCapacity! < 0
       )
         continue;
+      // Epic grants light shields only to augments that cannot equip a larger shield.
+      const requiresLightShield =
+        !!augment.compatibleShields?.length &&
+        augment.compatibleShields.every((shieldClass) => shieldClass === 'light');
       const compatibleShields = shieldPool.items.filter(
         (shield) =>
           shield.shieldClass &&
           augment.compatibleShields?.includes(shield.shieldClass) &&
           (tier !== 'green' || shield.shieldClass === 'light') &&
-          (tier !== 'pink' || shield.shieldClass !== 'light'),
+          (tier !== 'pink' ||
+            (requiresLightShield
+              ? shield.shieldClass === 'light'
+              : shield.shieldClass !== 'light')),
       );
-      for (const shield of shuffled(compatibleShields, rng)) {
+      for (const shield of weightedOrder(compatibleShields, shieldPool.itemWeights, rng)) {
         for (let variation = 0; variation < 4; variation++) {
           if (++attempts > 512) break;
           const rolledAttachments = rollPaidAttachments(weapon, catalog, attachmentPolicy, rng);
@@ -432,16 +498,22 @@ export function generatePaidKit(
           const minimums: number[] = [1, 1, 1];
           let possible = true;
           for (const pool of supplies) {
+            // Shared caps also apply across ordinary and bonus supply slots.
             const items = pool.items.filter(
-              (item) => pool.category !== 'ammo' || item.ammoType === weapon.ammoType,
+              (item) =>
+                (pool.category !== 'ammo' || item.ammoType === weapon.ammoType) &&
+                remainingSupply(item, pool.category, entries) > 0,
             );
             if (!items.length) {
               possible = false;
               break;
             }
-            const item = pick(items, rng);
+            const item = pickWeighted(items, pool.itemWeights, rng);
             const multiplier = pool.category === 'ammo' ? item.stackSize : 1;
-            const cap = pool.quantityCaps?.[item.id] ?? MAX_QUANTITY;
+            const cap = Math.min(
+              pool.quantityCaps?.[item.id] ?? MAX_QUANTITY,
+              remainingSupply(item, pool.category, entries),
+            );
             const range = pool.quantityRanges?.[item.id] ?? pool;
             const minimum = Math.min(range.min, cap);
             const maximum = Math.min(range.max, cap);
@@ -575,10 +647,18 @@ export function generateCustom(
         );
       entry.level = integer(min, max, rng);
       reveal.level = entry.level;
-      entry.attachments = [...new Set(slot.attachments ?? [])];
-      for (const id of entry.attachments)
+      const requestedAttachments = [...new Set(slot.attachments ?? [])];
+      for (const id of requestedAttachments)
         if (byId.get(id)?.category !== 'attachment')
           throw new EngineError(`Unknown attachment in ${item.name}'s slot: ${id}.`);
+      const occupied = new Set<string>();
+      entry.attachments = requestedAttachments.filter((id) => {
+        const attachment = byId.get(id)!;
+        if (!canEquipAttachment(item, attachment) || occupied.has(attachment.attachmentSlot!))
+          return false;
+        occupied.add(attachment.attachmentSlot!);
+        return true;
+      });
       for (const [index, id] of entry.attachments.entries())
         reveals.push({
           id: `${slot.id}-attachment-${index}`,

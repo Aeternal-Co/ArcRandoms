@@ -1,5 +1,6 @@
 ﻿'use client';
 import Link from 'next/link';
+import { RollLink } from './roll-link';
 import { useEffect, useState } from 'react';
 import { Bookmark, Dice5, Pencil, Trash2, Check, X, Plus } from 'lucide-react';
 import { useApp } from './app-provider';
@@ -203,12 +204,19 @@ export function SavedLibrary() {
                     </div>
                   ) : (
                     <div className="saved-actions">
+                      <RollLink
+                        href={`/custom/roll?id=${encodeURIComponent(record.id)}`}
+                        className="button button-small button-outline"
+                      >
+                        <Dice5 size={14} />
+                        Roll randomizer
+                      </RollLink>
                       <Link
                         href={`/custom?edit=${encodeURIComponent(record.id)}`}
                         className="button button-small button-outline"
                       >
                         <Pencil size={14} />
-                        Edit & roll
+                        Edit
                       </Link>
                       <button
                         className="icon-button"
