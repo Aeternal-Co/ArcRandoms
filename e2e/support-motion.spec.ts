@@ -1,28 +1,29 @@
 import { expect, test } from '@playwright/test';
 
-test('desktop users can override system reduced motion with real five-second spins', async ({
+test('desktop spins always play despite reduced motion and a previously saved skip preference', async ({
   page,
 }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.addInitScript(() => localStorage.setItem('arc-spin-motion', 'skip'));
   await page.goto('/kits/green');
-  await expect(page.getByLabel('Your complete kit is ready', { exact: true })).toBeVisible();
-  await expect(page.getByText(/Your system reduces motion/)).toBeVisible();
-  await expect(page.locator('.parallel-wheel')).toHaveCount(0);
-  await page.getByLabel('Spin animations', { exact: true }).selectOption('full');
-  await page.getByRole('button', { name: 'Reroll the entire kit', exact: true }).click();
+  await expect(page.getByLabel('Spin animations', { exact: true })).toHaveCount(0);
   await expect(page.locator('.parallel-wheel')).toHaveCount(6);
   const strip = page.locator('.case-strip').first();
   expect(await strip.evaluate((el) => getComputedStyle(el).animationDuration)).toBe('5s');
+  expect(
+    await page
+      .locator('.case-strip')
+      .nth(1)
+      .evaluate((el) => getComputedStyle(el).animationDelay),
+  ).toBe('0.5s');
   const initial = await strip.evaluate((el) => getComputedStyle(el).transform);
   await expect.poll(() => strip.evaluate((el) => getComputedStyle(el).transform)).not.toBe(initial);
-  await page.getByRole('button', { name: 'Skip reveal', exact: true }).click();
-  await page.reload();
-  await expect(page.getByLabel('Spin animations', { exact: true })).toHaveValue('full');
-  await expect(page.locator('.parallel-wheel')).toHaveCount(6);
-  await page.getByLabel('Spin animations', { exact: true }).selectOption('skip');
   await expect(page.getByLabel('Your complete kit is ready', { exact: true })).toBeVisible();
   await page.getByRole('button', { name: 'Reroll the entire kit', exact: true }).click();
-  await expect(page.locator('.parallel-wheel')).toHaveCount(0);
+  await expect(page.locator('.parallel-wheel')).toHaveCount(6);
+  await page.getByRole('button', { name: 'Skip reveal', exact: true }).click();
+  await page.reload();
+  await expect(page.locator('.parallel-wheel')).toHaveCount(6);
 });
 
 test('contact email is revealed only after a successful verification interaction', async ({

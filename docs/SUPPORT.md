@@ -1,4 +1,4 @@
-# Tips, contact and desktop spin settings
+# Tips, contact and desktop spins
 
 The homepage ends with a coffee-tip section followed by Ryan Kane's contact card. USD tips default to $5 and accept custom amounts from $0.50 to $999,999.99, within the supported Stripe USD amount range. Arc Randoms never collects card details. The server creates a one-time Stripe-hosted Checkout session using the exact selected amount. Tips do not unlock features.
 
@@ -39,6 +39,6 @@ The widget loads after Reveal email is clicked. Its token is sent to the server,
 
 The previous code skipped the entire reveal when `prefers-reduced-motion: reduce` matched. CSS independently removed the wheel animation. Desktop operating systems and browsers can report this preference even when a phone does not. There is no desktop-specific generation branch in the app.
 
-Each rolling page now provides Spin animations: Use system setting, Full spins, or Skip spins. The default follows the system preference and explains when it is skipping wheels. Full spins is an explicit override for wheel animation only; other scanning/motion accessibility rules still follow the system. The choice is remembered when storage is available and works for the current visit if storage is blocked. It applies to the next roll. Changing settings does not secretly generate another kit. Initial automatic rolls wait for motion settings to load.
+Every rolling page now always plays the wheel animation, regardless of the system reduced-motion preference or any old stored spin setting. The spin settings control has been removed. Other scanning/motion accessibility rules still follow the system. The manual Skip reveal button remains available for an individual roll.
 
-Full spins preserves the five-second duration and half-second stagger. Tests emulate desktop reduced motion and verify actual CSS duration and changing transforms, rather than merely checking that wheel elements exist. This confirms one cause and fixes the override path; it does not establish the settings or extensions on every reporting user's computer.
+Spins preserve the five-second duration and half-second stagger. Tests emulate desktop reduced motion, including a previously saved skip preference, and verify actual CSS duration and changing transforms. This confirms one cause; it does not establish the settings or extensions on every reporting user's computer.

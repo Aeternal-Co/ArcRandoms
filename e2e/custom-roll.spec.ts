@@ -63,6 +63,15 @@ test('guest rules survive creation and editing when browser storage is unavailab
   await page.goto('/custom');
   await page.getByRole('button', { name: 'Start with a full kit' }).click();
   await page.getByRole('button', { name: 'Create randomizer', exact: true }).click();
+  await expect(page.locator('.case-strip').first()).toBeVisible();
+  expect(
+    await page
+      .locator('.case-strip')
+      .first()
+      .evaluate((el) => getComputedStyle(el).animationDuration),
+  ).toBe('5s');
+  await expect(page.getByLabel('Spin animations', { exact: true })).toHaveCount(0);
+  await page.getByRole('button', { name: 'Skip reveal', exact: true }).click();
   await expect(
     page.getByLabel('Your custom randomizer result is ready', { exact: true }),
   ).toBeVisible();

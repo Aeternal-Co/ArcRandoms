@@ -4897,12 +4897,6 @@ input[type='checkbox'] {
     font-size: 0.8rem;
   }
 }
-@media (prefers-reduced-motion: reduce) {
-  .case-strip {
-    animation: none;
-    transform: translateX(var(--case-end));
-  }
-}
 
 /* Overlapping five-second item wheels. */
 .parallel-reveal {
@@ -5055,31 +5049,9 @@ input[type='checkbox'] {
   }
 }
 
-/* Spin overrides affect only the requested wheels; other reduced-motion preferences remain intact. */
-.spin-settings {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 10px 16px;
-  margin: 0 0 22px;
-  color: var(--muted);
-  font-size: 0.8rem;
-}
-.spin-settings label {
-  color: var(--text);
-  font-weight: 600;
-}
-.spin-settings select {
-  width: auto;
-  max-width: 100%;
-  padding: 8px 10px;
-}
-.spin-settings > span {
-  max-width: 620px;
-  line-height: 1.6;
-}
+/* Always play kit wheels, including when the operating system reduces other motion. */
 @media (prefers-reduced-motion: reduce) {
-  html[data-spin-motion='full'] .case-strip {
+  .case-strip {
     animation: case-spin var(--case-duration) cubic-bezier(0.12, 0.65, 0.15, 1) both !important;
     animation-delay: var(--case-delay, 0ms) !important;
   }
@@ -5199,8 +5171,5 @@ input[type='checkbox'] {
     grid-template-columns: minmax(0, 1fr);
     gap: 26px;
     padding: 26px 22px;
-  }
-  .spin-settings > span {
-    flex-basis: 100%;
   }
 }

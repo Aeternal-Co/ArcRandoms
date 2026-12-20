@@ -17,7 +17,7 @@ import {
 } from '@/lib/reveal';
 
 export function KitReveal({ loadout, onComplete }: { loadout: Loadout; onComplete: () => void }) {
-  const { items, spinAudio, landedAudio, skipSpins } = useApp();
+  const { items, spinAudio, landedAudio } = useApp();
   const [catalog] = useState(items);
   const [landedCount, setLandedCount] = useState(0);
   const latest = useRef({ landedAudio, onComplete });
@@ -32,10 +32,6 @@ export function KitReveal({ loadout, onComplete }: { loadout: Loadout; onComplet
       return;
     }
     const finish = () => latest.current.onComplete();
-    if (skipSpins) {
-      finish();
-      return;
-    }
     const stopSound = spinAudio(total);
     const timers = Array.from({ length: total }, (_, index) =>
       setTimeout(
@@ -53,7 +49,7 @@ export function KitReveal({ loadout, onComplete }: { loadout: Loadout; onComplet
       timers.forEach(clearTimeout);
       stopSound();
     };
-  }, [total, spinAudio, skipSpins]);
+  }, [total, spinAudio]);
   if (!total) return null;
   const style = {
     '--case-duration': `${CASE_SPIN_MS}ms`,

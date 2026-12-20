@@ -101,12 +101,21 @@ for (const [weaponCount, draw] of [
     await expect(page.locator('.loadout-warnings')).toHaveCount(0);
   });
 
-test('True Randomizer works with reduced motion on mobile and reports an empty weapon pool', async ({
+test('True Randomizer spins despite reduced motion on mobile and reports an empty weapon pool', async ({
   page,
 }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/true-randomizer');
+  await expect(page.locator('.case-strip').first()).toBeVisible();
+  expect(
+    await page
+      .locator('.case-strip')
+      .first()
+      .evaluate((el) => getComputedStyle(el).animationDuration),
+  ).toBe('5s');
+  await expect(page.getByLabel('Spin animations', { exact: true })).toHaveCount(0);
+  await page.getByRole('button', { name: 'Skip reveal', exact: true }).click();
   await expect(
     page.getByLabel('Your true randomizer loadout is ready', { exact: true }),
   ).toBeVisible();

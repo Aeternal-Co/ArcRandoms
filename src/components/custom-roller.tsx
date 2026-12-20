@@ -12,11 +12,9 @@ import type { CustomRandomizerDraft, Loadout } from '@/lib/types';
 import { useApp } from './app-provider';
 import { Equipment } from './equipment';
 import { KitReveal } from './kit-reveal';
-import { SpinSettings } from './spin-settings';
 
 export function CustomRoller({ savedId }: { savedId?: string }) {
-  const { items, catalogLoading, customRandomizer, editCustomRandomizer, unlockAudio, skipSpins } =
-    useApp();
+  const { items, catalogLoading, customRandomizer, editCustomRandomizer, unlockAudio } = useApp();
   const router = useRouter();
   const draft = savedId === undefined ? customRandomizer : null;
   const [loaded, setLoaded] = useState<{
@@ -108,12 +106,12 @@ export function CustomRoller({ savedId }: { savedId?: string }) {
         if (userInitiated) unlockAudio();
         setResult(generated);
         setRollCount((count) => count + 1);
-        setRevealing(!skipSpins);
+        setRevealing(true);
       } catch (failure) {
         setError(failure instanceof Error ? failure.message : 'Unable to roll this randomizer.');
       }
     },
-    [session, items, unlockAudio, skipSpins],
+    [session, items, unlockAudio],
   );
   const autoRoll = useCallback(() => roll(false), [roll]);
   useAutoRoll(href, autoRoll, ready && !setupError);
@@ -156,7 +154,6 @@ export function CustomRoller({ savedId }: { savedId?: string }) {
         </h1>
         {session && <span>{session.data.slots.length} configured slots</span>}
       </div>
-      <SpinSettings />
       <div className="custom-roll-stage">
         {setupError ? (
           <div className="error-banner" role="alert">

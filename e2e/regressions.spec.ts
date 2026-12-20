@@ -165,6 +165,7 @@ test('Epic gives light shields only to light-only pink augments', async ({ page 
   for (const id of ['looting-mk3-cautious', 'tactical-mk3-revival', 'combat-mk3-aggressive']) {
     augmentPool.itemIds = [id];
     await page.goto('/kits/pink');
+    await page.getByRole('button', { name: 'Skip reveal', exact: true }).click();
     await expect(page.getByLabel('Your complete kit is ready', { exact: true })).toBeVisible();
     const { data } = (await downloadJson(page, 'Export kit JSON')) as { data: Loadout };
     expect(data.entries.some((entry) => entry.itemId === id)).toBe(true);

@@ -11,7 +11,6 @@ import { CoinAmount } from './coin-amount';
 import { KIT_PRESENTATION } from '@/lib/kit-presentation';
 import { useAutoRoll } from '@/lib/use-auto-roll';
 import { RollLink } from './roll-link';
-import { SpinSettings } from './spin-settings';
 
 const kitDetails = {
   green: [
@@ -48,7 +47,7 @@ const kitDetails = {
 };
 
 export function KitRoller({ tier }: { tier: KitTier }) {
-  const { items, kits, catalogLoading, unlockAudio, skipSpins } = useApp();
+  const { items, kits, catalogLoading, unlockAudio } = useApp();
   const [result, setResult] = useState<Loadout | null>(null);
   const [revealing, setRevealing] = useState(false);
   const [error, setError] = useState('');
@@ -67,12 +66,12 @@ export function KitRoller({ tier }: { tier: KitTier }) {
         if (userInitiated) unlockAudio();
         setResult(generated);
         setRollCount((count) => count + 1);
-        setRevealing(!skipSpins);
+        setRevealing(true);
       } catch (err) {
         setError(err instanceof Error ? err.message : 'Unable to generate this kit.');
       }
     },
-    [items, kits, tier, unlockAudio, skipSpins],
+    [items, kits, tier, unlockAudio],
   );
   const autoRoll = useCallback(() => roll(false), [roll]);
   useAutoRoll(`/kits/${tier}`, autoRoll);
@@ -123,7 +122,6 @@ export function KitRoller({ tier }: { tier: KitTier }) {
           ))}
         </div>
       </div>
-      <SpinSettings />
       <div className="roll-layout">
         <div className="roll-main">
           {revealing && result ? (

@@ -3,7 +3,6 @@ import { POST as contact } from '../src/app/api/contact/route';
 import { POST as checkout } from '../src/app/api/tips/checkout/route';
 import { GET as config } from '../src/app/api/support/route';
 import { tipCents } from '../src/lib/support';
-import { shouldSkipSpins } from '../src/lib/spin-motion';
 
 const id = '00000000-0000-4000-8000-000000000001';
 function request(path: string, body: unknown, origin = 'https://arc.example') {
@@ -160,17 +159,4 @@ describe('support request validation', () => {
       expect(body).not.toMatch(/private provider detail|evil.example|sk_test_private/);
     }
   });
-});
-
-describe('spin preference precedence', () => {
-  it.each([
-    ['system', true, true],
-    ['system', false, false],
-    ['full', true, false],
-    ['full', false, false],
-    ['skip', true, true],
-    ['skip', false, true],
-  ] as const)('%s with system reduce=%s skips=%s', (preference, system, expected) =>
-    expect(shouldSkipSpins(preference, system)).toBe(expected),
-  );
 });

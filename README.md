@@ -64,7 +64,7 @@ Every account-data read, update, and deletion uses server-derived user identity 
 
 ## App behavior
 
-The homepage now includes a $5-default, custom-amount Stripe tip section and a protected contact card for Ryan Kane. Stripe and Cloudflare Turnstile setup, validation behavior and activation limits are in [SUPPORT.md](docs/SUPPORT.md). Both features remain visibly unavailable until their required keys are configured. Spin animations on every rolling page can follow system accessibility settings, play full spins, or skip spins.
+The homepage now includes a $5-default, custom-amount Stripe tip section and a protected contact card for Ryan Kane. Stripe and Cloudflare Turnstile setup, validation behavior and activation limits are in [SUPPORT.md](docs/SUPPORT.md). Both features remain visibly unavailable until their required keys are configured. Every rolling page always plays five-second spins with a half-second stagger, including when the device requests reduced motion. The manual Skip reveal button remains available.
 
 Attachment mounting uses reviewed weapon-side hardpoints as well as the mod's compatibility list. Tempest cannot roll stocks and Venator cannot roll muzzle mods. Paid kits, True Randomizer and custom presets share the restriction; custom selections apply only where compatible, with one mod per hardpoint. See [ATTACHMENTS.md](docs/ATTACHMENTS.md). Existing databases can refresh mounting metadata and rules without replacing catalog prices, kit policies or accounts using `npm run db:seed:attachments`.
 
