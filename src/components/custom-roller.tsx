@@ -154,56 +154,61 @@ export function CustomRoller({ savedId }: { savedId?: string }) {
         </h1>
         {session && <span>{session.data.slots.length} configured slots</span>}
       </div>
-      <div className="custom-roll-stage">
-        {setupError ? (
-          <div className="error-banner" role="alert">
-            <p>{setupError}</p>
-            <Link href="/custom" className="text-button">
-              Create a randomizer
-            </Link>
-            {savedId !== undefined && (
-              <button className="text-button" onClick={() => setLoadAttempt((count) => count + 1)}>
-                Try again
-              </button>
-            )}
-          </div>
-        ) : !ready || catalogLoading ? (
-          <section className="roll-empty" role="status">
-            <h2>Preparing your randomizer…</h2>
-            <p>{loading ? 'Loading your rules…' : 'Loading item pools…'}</p>
-          </section>
-        ) : revealing && result ? (
-          <KitReveal key={rollCount} loadout={result} onComplete={() => setRevealing(false)} />
-        ) : result ? (
-          <div
-            ref={resultRef}
-            tabIndex={-1}
-            className="reveal-result"
-            aria-label="Your custom randomizer result is ready"
-          >
-            <div className="result-overline">
-              <Check size={15} />
-              <span>RANDOMIZER RESULT</span>
-              <span>ROLL {String(rollCount).padStart(2, '0')}</span>
+      <div className="roll-layout">
+        <div className="custom-roll-stage roll-main">
+          {setupError ? (
+            <div className="error-banner" role="alert">
+              <p>{setupError}</p>
+              <Link href="/custom" className="text-button">
+                Create a randomizer
+              </Link>
+              {savedId !== undefined && (
+                <button
+                  className="text-button"
+                  onClick={() => setLoadAttempt((count) => count + 1)}
+                >
+                  Try again
+                </button>
+              )}
             </div>
-            <Equipment key={rollCount} loadout={result} scanning />
-            <button className="text-button kit-export" onClick={exportResult}>
-              <Download size={15} />
-              Export result JSON
+          ) : !ready || catalogLoading ? (
+            <section className="roll-empty" role="status">
+              <h2>Preparing your randomizer…</h2>
+              <p>{loading ? 'Loading your rules…' : 'Loading item pools…'}</p>
+            </section>
+          ) : revealing && result ? (
+            <KitReveal key={rollCount} loadout={result} onComplete={() => setRevealing(false)} />
+          ) : result ? (
+            <div
+              ref={resultRef}
+              tabIndex={-1}
+              className="reveal-result"
+              aria-label="Your custom randomizer result is ready"
+            >
+              <div className="result-overline">
+                <Check size={15} />
+                <span>RANDOMIZER RESULT</span>
+                <span>ROLL {String(rollCount).padStart(2, '0')}</span>
+              </div>
+              <Equipment key={rollCount} loadout={result} scanning />
+              <button className="text-button kit-export" onClick={exportResult}>
+                <Download size={15} />
+                Export result JSON
+              </button>
+            </div>
+          ) : null}
+          {error && (
+            <div className="error-banner" role="alert">
+              {error}
+            </div>
+          )}
+          {ready && !setupError && !revealing && (result || error) && (
+            <button className="button button-primary roll-button" onClick={() => roll()}>
+              <RotateCcw size={20} />
+              {error ? 'Try again' : 'Reroll the entire randomizer'}
             </button>
-          </div>
-        ) : null}
-        {error && (
-          <div className="error-banner" role="alert">
-            {error}
-          </div>
-        )}
-        {ready && !setupError && !revealing && (result || error) && (
-          <button className="button button-primary roll-button" onClick={() => roll()}>
-            <RotateCcw size={20} />
-            {error ? 'Try again' : 'Reroll the entire randomizer'}
-          </button>
-        )}
+          )}
+        </div>
       </div>
     </div>
   );

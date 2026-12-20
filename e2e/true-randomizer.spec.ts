@@ -68,8 +68,36 @@ for (const [weaponCount, draw] of [
       expect(entry.level).toBeLessThanOrEqual(4);
     }
     await expect(page.locator('.extra-weapon')).toHaveCount(weaponCount - 1);
-    if (weaponCount === 2)
+    if (weaponCount === 2) {
       await expect(page.locator('.extra-weapon')).toContainText(item(weapons[1].itemId).name);
+      const cards = await page.locator('.weapon-slot').evaluateAll((elements) =>
+        elements.map((element) => {
+          const card = element.getBoundingClientRect();
+          const art = element.querySelector('.large')!.getBoundingClientRect();
+          return {
+            x: card.x,
+            y: card.y,
+            width: card.width,
+            artHeight: art.height,
+            artOffset: art.x - card.x,
+            attachmentHeights: Array.from(
+              element.querySelectorAll('.weapon-attachment .item-image'),
+              (image) => image.getBoundingClientRect().height,
+            ),
+          };
+        }),
+      );
+      expect(cards[1].x).toBe(cards[0].x);
+      expect(cards[1].width).toBe(cards[0].width);
+      expect(cards[1].y).toBeGreaterThan(cards[0].y);
+      expect(cards[1].artHeight).toBe(cards[0].artHeight);
+      expect(cards[1].artOffset).toBe(cards[0].artOffset);
+      expect(
+        [...cards[0].attachmentHeights, ...cards[1].attachmentHeights].every(
+          (height) => height === 44,
+        ),
+      ).toBe(true);
+    }
     const defaults = data.reveals!.filter((selection) => selection.isDefault);
     expect(defaults.map((selection) => selection.itemId).sort()).toEqual([
       'bandage',

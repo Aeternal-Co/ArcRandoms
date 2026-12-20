@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 import { downloadJson } from './helpers';
 
-test('creating a randomizer opens a full-width rolling page and edits change the next roll', async ({
+test('creating a randomizer opens a paid-kit-sized rolling page and edits change the next roll', async ({
   page,
 }) => {
   await page.clock.install({ time: new Date('2026-12-19T12:00:00Z') });
@@ -22,7 +22,13 @@ test('creating a randomizer opens a full-width rolling page and edits change the
   const width = await page
     .locator('.custom-roll-stage')
     .evaluate((element) => element.getBoundingClientRect().width);
-  expect(width).toBeGreaterThan(1440 * 0.8);
+  const paidPage = await page.context().newPage();
+  await paidPage.goto('/kits/green');
+  const paidWidth = await paidPage
+    .locator('.roll-main')
+    .evaluate((element) => element.getBoundingClientRect().width);
+  expect(width).toBeCloseTo(paidWidth, 0);
+  await paidPage.close();
   await page.getByRole('button', { name: 'Skip reveal' }).click();
   await expect(
     page.getByLabel('Your custom randomizer result is ready', { exact: true }),

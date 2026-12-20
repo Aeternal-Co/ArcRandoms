@@ -1231,8 +1231,16 @@ button {
 }
 .equipped-grid {
   display: grid;
-  grid-template-columns: 1.55fr 1fr;
+  grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);
   gap: 12px;
+}
+.weapon-slots {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+}
+.equipped-grid:has(.extra-weapon) .gear-slots {
+  align-self: start;
 }
 .weapon-slot,
 .gear-slot {
@@ -1245,6 +1253,7 @@ button {
   position: relative;
 }
 .weapon-slot {
+  min-width: 0;
   padding: 13px 14px 10px;
   border-left: 2px solid var(--rarity);
 }
@@ -1512,23 +1521,6 @@ button {
 }
 .total-value small {
   color: #a29965;
-}
-.extra-weapon {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  font-size: 0.75rem;
-  border: 1px solid #3d4935;
-  margin-top: 10px;
-  padding: 5px 10px;
-}
-.extra-weapon .item-image {
-  width: 50px;
-  height: 32px;
-}
-.secondary-weapon-info {
-  flex: 1;
-  min-width: 0;
 }
 .loadout-warnings {
   display: flex;
@@ -1969,7 +1961,6 @@ button {
 }
 .custom-roll-page {
   --rarity: var(--green);
-  max-width: none;
   min-height: calc(100svh - 180px);
   padding-block: 24px 48px;
 }
@@ -4266,17 +4257,6 @@ input[type='checkbox'] {
   overflow-wrap: anywhere;
   max-width: 100%;
   line-height: 1.35;
-}
-.extra-weapon strong {
-  font-size: 0.8rem;
-  font-weight: 500;
-  color: var(--rarity);
-}
-.extra-weapon p {
-  font-size: 0.75rem;
-  line-height: 1.6;
-  margin: 4px 0;
-  color: #8fa17e;
 }
 .game-wordmark {
   display: flex;

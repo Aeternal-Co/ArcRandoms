@@ -11,6 +11,56 @@ import { CoinAmount } from './coin-amount';
 
 type Equipped = { entry: LoadoutEntry; item: Item };
 
+function WeaponSlot({
+  weapon,
+  items,
+  secondary = false,
+  discovery,
+}: {
+  weapon?: Equipped;
+  items: Item[];
+  secondary?: boolean;
+  discovery: { 'data-discovery'?: boolean; style?: CSSProperties };
+}) {
+  return (
+    <div
+      className={`weapon-slot ${secondary ? 'extra-weapon ' : ''}rarity-${weapon?.item.rarity ?? 'common'}`}
+      {...discovery}
+    >
+      <div className="slot-label">
+        {secondary ? 'SECONDARY WEAPON' : 'PRIMARY WEAPON'} <span>{secondary ? '02' : '01'}</span>
+      </div>
+      {weapon ? (
+        <>
+          <ItemArt key={weapon.item.id} item={weapon.item} large />
+          <div className="weapon-info">
+            <div>
+              <h3>
+                {weapon.item.name}{' '}
+                <span className="level">
+                  {['', 'I', 'II', 'III', 'IV'][weapon.entry.level ?? 1] ?? weapon.entry.level}
+                </span>
+              </h3>
+              <p>
+                {weapon.item.ammoType
+                  ? `${weapon.item.ammoType} ammunition`
+                  : weapon.item.description}
+              </p>
+            </div>
+            <span className="rarity-badge">{weapon.item.rarity}</span>
+          </div>
+          <WeaponAttachments weapon={weapon} items={items} />
+        </>
+      ) : (
+        <div className="empty-slot">
+          <Crosshair />
+          <span>No weapon equipped</span>
+        </div>
+      )}
+    </div>
+  );
+}
+
 function WeaponAttachments({ weapon, items }: { weapon: Equipped; items: Item[] }) {
   if (!weapon.entry.attachments?.length)
     return <p className="attachments-text">No attachments equipped</p>;
@@ -135,41 +185,21 @@ export function Equipment({ loadout, scanning = false }: { loadout: Loadout; sca
       </div>
       <div className="equipment-body">
         <div className="equipped-grid">
-          <div
-            className={`weapon-slot rarity-${primary?.item.rarity ?? 'common'}`}
-            {...discoveryProps(0, primary?.item)}
-          >
-            <div className="slot-label">
-              PRIMARY WEAPON <span>01</span>
-            </div>
-            {primary ? (
-              <>
-                <ItemArt key={primary.item.id} item={primary.item} large />
-                <div className="weapon-info">
-                  <div>
-                    <h3>
-                      {primary.item.name}{' '}
-                      <span className="level">
-                        {['', 'I', 'II', 'III', 'IV'][primary.entry.level ?? 1] ??
-                          primary.entry.level}
-                      </span>
-                    </h3>
-                    <p>
-                      {primary.item.ammoType
-                        ? `${primary.item.ammoType} ammunition`
-                        : primary.item.description}
-                    </p>
-                  </div>
-                  <span className="rarity-badge">{primary.item.rarity}</span>
-                </div>
-                <WeaponAttachments weapon={primary} items={items} />
-              </>
-            ) : (
-              <div className="empty-slot">
-                <Crosshair />
-                <span>No weapon equipped</span>
-              </div>
-            )}
+          <div className="weapon-slots">
+            <WeaponSlot
+              weapon={primary}
+              items={items}
+              discovery={discoveryProps(0, primary?.item)}
+            />
+            {equipment.weapon.slice(1).map((weapon, index) => (
+              <WeaponSlot
+                key={index}
+                weapon={weapon}
+                items={items}
+                secondary
+                discovery={discoveryProps(equippedItems.indexOf(weapon), weapon.item)}
+              />
+            ))}
           </div>
           <div className="gear-slots">
             {(['augment', 'shield'] as const).map((category) => {
@@ -205,21 +235,6 @@ export function Equipment({ loadout, scanning = false }: { loadout: Loadout; sca
             })}
           </div>
         </div>
-        {equipment.weapon.slice(1).map((weapon, index) => (
-          <div
-            className={`extra-weapon rarity-${weapon.item.rarity}`}
-            key={index}
-            {...discoveryProps(equippedItems.indexOf(weapon), weapon.item)}
-          >
-            <ItemArt item={weapon.item} />
-            <div className="secondary-weapon-info">
-              <strong>
-                Secondary · {weapon.item.name} · Level {weapon.entry.level ?? 1}
-              </strong>
-              <WeaponAttachments weapon={weapon} items={items} />
-            </div>
-          </div>
-        ))}
         <div className="inventory-heading">
           <span>BACKPACK INVENTORY</span>
           <span>
