@@ -1,10 +1,10 @@
 # Verification record
 
-Verified locally December 19, 2026, on Windows with Node.js 24, Next.js 16.5.3, and Google Chrome.
+Verified locally December 20, 2026, on Windows with Node.js 24, Next.js 16.5.3, and Google Chrome.
 
-- npm test: 228 tests passed in 19 files.
+- npm test: 263 tests passed in 21 files.
 - npm run typecheck and npm run build: passed; the production build includes /true-randomizer and /custom/roll.
-- npm run test:e2e: 30 browser tests passed against a fresh production server.
+- npm run test:e2e: 34 browser tests passed against a fresh production server. The four support/motion cases passed again after responsive widget refinement.
 - Formatting and git diff whitespace checks pass.
 
 Tests cover paid supply inheritance, exact weapon/augment rarity, 15% relative supply rarity-weight decay, Epic's doubled blue grenade/gadget weights, exactly one level-one paid weapon, compatible equipment, matching ammunition, physical stack allocation, capacity/weight, bounded failures, mixed bonus pools, shared item caps, and cache round trips. Override tests reject lower-rarity Rare/Epic equipment. All nine pink augments are tested individually across twelve seeds: only light-only augments receive light shields, and every other Epic augment receives compatible medium/heavy shields. Shield-wheel candidates obey the same restriction, and invalid overridden pairings fail gracefully. A browser regression forces both light-only augments and a flexible augment and checks the actual exported result and shield candidates. Deterministic engine checks verify boosted grenade selection boundaries; Snap Hook remains at nominal 1% and blue medical weights remain unchanged. True Randomizer tests exercise every supported weapon and legal level, compatible attachments across supported rarities, all usable supply categories, defaults, quantities and empty/impossible pools. YouTube parsing tests cover bare IDs, official URLs and deceptive/unsafe addresses.
@@ -27,6 +27,8 @@ Custom-randomizer browser checks cover setup without a result preview, creation 
 
 ## Database update
 
+The attachment-only refresh was applied to hosted PostgreSQL with `npm run db:seed:attachments`: 26 weapons, 38 modifications and 357 attachment rules. A raw read-back confirmed Tempest has no stock hardpoint, Venator has no muzzle hardpoint, Osprey includes underbarrel, and zero forbidden Tempest-stock/Venator-muzzle rules remain. The PGlite integration test verifies idempotency and preserves cached prices, source/cache timestamps and kit definitions during this command. No full catalog reseed or new migration was used.
+
 Migration 004_random_supply_pools.sql was previously applied successfully to the configured hosted PostgreSQL database. After restoring light-only Epic augments, npm run db:seed:kits updated only the three kit definitions and their pools, preserving catalog items and account data. A direct read-back through the current cache parser returned needsReseed: false and Epic revision 11 with all nine pink augments. Using the actual cached item records and restored definitions, each augment was forced individually: Looting Mk. 3 (Cautious) and Tactical Mk. 3 (Revival) received light shields exclusively, while the other seven received compatible medium/heavy shields. Their shield-wheel candidates obeyed the same restriction. Uncommon/Rare remain revisions 6/9, with weapon/augment rarities unchanged. Epic's doubled blue supply weights and Wolfpack exclusion remain intact; True Randomizer still allows Wolfpack. No new migration, catalog synchronization or full catalog reseed was necessary. No Vercel deployment was performed; deploying the updated engine is required for the conditional pairing rule on the public site.
 
 ## Video
@@ -34,6 +36,12 @@ Migration 004_random_supply_pools.sql was previously applied successfully to the
 The configured upload HHL75bBPtGc was verified through official YouTube oEmbed metadata as ?This Will END the FREE KIT Epidemic!? by JFritts Games. It did not display because a full watch URL was configured where the old player accepted only an 11-character ID. IDs and official HTTPS YouTube URLs now work; unset configuration uses this verified upload. An explicitly malformed override remains unavailable. The homepage uses the verified current title, a click-to-load privacy-enhanced player, loading/error states and an official watch link. Browser tests mock the iframe response and verify the exact embed/watch addresses; they do not claim live YouTube playback or availability in every region. Sources are in SOURCES.md.
 
 ## Authentication and deployment limits
+
+The desktop missing-spins report has a reproduced cause: the system reduced-motion preference skipped the entire reveal in JavaScript and disabled the CSS animation separately. Rolling pages now offer persistent system/full/skip spin preferences. A desktop browser test emulates reduced motion, opts into Full spins, checks five-second CSS duration and actual changing transforms, reload persistence, and explicit skipping. System reduction remains the default and other accessibility animations still follow it. This does not establish every reporting user's desktop settings.
+
+New support tests cover exact decimal-to-cent parsing, invalid and tampered amounts, same-origin enforcement, Stripe idempotency keys and hosted URL validation, private/unconfigured states, and Turnstile hostname/action/proof rejection. Email stays out of the homepage and public support configuration. Browser tests mock Turnstile/Stripe and the API responses to verify reveal interaction, $5 default/custom tips and external hosted-checkout navigation. Narrow-phone verification uses compact widget sizing; a browser resize check verifies switching to flexible sizing on desktop. Desktop and mobile screenshots were reviewed at 1440/390px, with no overflow at 320px. A production-client check also rejects an intentionally stale Tempest-stock API override.
+
+Stripe and Turnstile are unconfigured in this workspace, as confirmed through the public configuration endpoint. No real provider checkout, charge, email verification, account activation or payout was performed. Their buttons remain disabled until configured. Setup instructions and payment recommendations are in SUPPORT.md. No Vercel deployment was performed for these changes.
 
 The local Neon Auth configuration was corrected earlier: its service address is in NEON_AUTH_BASE_URL, the local app origin is http://localhost:3000, and a private cookie secret is configured. A separate ignored .env.vercel-auth.local holds prepared production values. An actual Chrome check confirmed the signup form is enabled and a generated nonexistent example.invalid login receives the real provider?s safe HTTP 401 error. No account was created or email sent. Migration 003 was previously applied successfully.
 

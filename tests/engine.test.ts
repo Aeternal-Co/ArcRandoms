@@ -889,7 +889,7 @@ describe('custom randomizers', () => {
     expect(result.entries[0].level).toBe(2);
   });
 
-  it('allows every catalog attachment in an experimental preset and warns about conflicts', () => {
+  it('accepts attachment selections but mounts only one compatible mod per hardpoint', () => {
     const attachments = CATALOG.filter((item) => item.category === 'attachment').map(
       (item) => item.id,
     );
@@ -899,10 +899,13 @@ describe('custom randomizers', () => {
       CATALOG,
       seeded(1),
     );
-    expect(result.entries[0].attachments).toEqual(attachments);
+    expect(result.entries[0].attachments).toEqual([
+      'compensator-i',
+      'stable-stock-i',
+      'angled-grip-i',
+    ]);
     const warnings = analyzeLoadout(result).warnings.join(' ');
-    expect(warnings).toMatch(/multiple attachments/);
-    expect(warnings).toMatch(/incompatible|unverified/);
+    expect(warnings).not.toMatch(/multiple attachments|incompatible|unverified/);
   });
 
   it('preserves experimental combinations and reports their compatibility/capacity warnings', () => {
@@ -958,7 +961,7 @@ describe('custom randomizers', () => {
     expect(result.entries).toHaveLength(5);
     const warnings = analyzeLoadout(result).warnings.join(' ');
     expect(warnings).toMatch(/Heavy Shield is incompatible/);
-    expect(warnings).toMatch(/Extended Medium Mag I is incompatible/);
+    expect(result.entries[0].attachments).not.toContain('extended-medium-mag-i');
     expect(warnings).toMatch(/ammunition type/);
     expect(warnings).toMatch(/Backpack capacity exceeded/);
     expect(warnings).toMatch(/Weight capacity exceeded/);

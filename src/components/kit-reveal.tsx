@@ -17,7 +17,7 @@ import {
 } from '@/lib/reveal';
 
 export function KitReveal({ loadout, onComplete }: { loadout: Loadout; onComplete: () => void }) {
-  const { items, spinAudio, landedAudio } = useApp();
+  const { items, spinAudio, landedAudio, skipSpins } = useApp();
   const [catalog] = useState(items);
   const [landedCount, setLandedCount] = useState(0);
   const latest = useRef({ landedAudio, onComplete });
@@ -31,13 +31,11 @@ export function KitReveal({ loadout, onComplete }: { loadout: Loadout; onComplet
       latest.current.onComplete();
       return;
     }
-    const media = window.matchMedia('(prefers-reduced-motion: reduce)');
     const finish = () => latest.current.onComplete();
-    if (media.matches) {
+    if (skipSpins) {
       finish();
       return;
     }
-    media.addEventListener('change', finish);
     const stopSound = spinAudio(total);
     const timers = Array.from({ length: total }, (_, index) =>
       setTimeout(
@@ -54,9 +52,8 @@ export function KitReveal({ loadout, onComplete }: { loadout: Loadout; onComplet
     return () => {
       timers.forEach(clearTimeout);
       stopSound();
-      media.removeEventListener('change', finish);
     };
-  }, [total, spinAudio]);
+  }, [total, spinAudio, skipSpins]);
   if (!total) return null;
   const style = {
     '--case-duration': `${CASE_SPIN_MS}ms`,

@@ -4,6 +4,7 @@ import { createContext, useContext, useEffect, useState, useCallback, useRef } f
 import { CATALOG, KIT_DEFINITIONS } from '@/lib/catalog';
 import type { CustomRandomizerDraft, Item, KitDefinition, KitTier, Rarity } from '@/lib/types';
 import { LoadoutAudio } from '@/lib/sound';
+import { isSpinMotion, shouldSkipSpins, type SpinMotion } from '@/lib/spin-motion';
 
 type Account = {
   configured: boolean;
@@ -26,6 +27,11 @@ type AppContextType = {
   accountError: string;
   catalogNote: string;
   muted: boolean;
+  spinMotion: SpinMotion;
+  setSpinMotion: (value: SpinMotion) => void;
+  systemReducesMotion: boolean;
+  skipSpins: boolean;
+  spinSettingsReady: boolean;
   toggleMute: () => void;
   unlockAudio: () => void;
   spinAudio: (count: number) => () => void;
@@ -54,6 +60,36 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const [accountError, setAccountError] = useState('');
   const [catalogNote, setCatalogNote] = useState('Local development catalog');
   const [muted, setMuted] = useState(false);
+  const [spinMotion, updateSpinMotion] = useState<SpinMotion>('system');
+  const [systemReducesMotion, setSystemReducesMotion] = useState(false);
+  const [spinSettingsReady, setSpinSettingsReady] = useState(false);
+  const skipSpins = shouldSkipSpins(spinMotion, systemReducesMotion);
+  const setSpinMotion = useCallback((value: SpinMotion) => {
+    updateSpinMotion(value);
+    document.documentElement.dataset.spinMotion = value;
+    try {
+      localStorage.setItem('arc-spin-motion', value);
+    } catch {
+      /* Storage is optional. */
+    }
+  }, []);
+  useEffect(() => {
+    const media = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const update = () => setSystemReducesMotion(media.matches);
+    update();
+    let preference: SpinMotion = 'system';
+    try {
+      const stored = localStorage.getItem('arc-spin-motion');
+      if (isSpinMotion(stored)) preference = stored;
+    } catch {
+      /* Follow system settings when storage is blocked. */
+    }
+    updateSpinMotion(preference);
+    document.documentElement.dataset.spinMotion = preference;
+    setSpinSettingsReady(true);
+    media.addEventListener('change', update);
+    return () => media.removeEventListener('change', update);
+  }, []);
   const mutedRef = useRef(false);
   const audio = useRef<LoadoutAudio | null>(null);
   const unlockAudio = useCallback(() => {
@@ -154,6 +190,11 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         accountError,
         catalogNote,
         muted,
+        spinMotion,
+        setSpinMotion,
+        systemReducesMotion,
+        skipSpins,
+        spinSettingsReady,
         toggleMute,
         unlockAudio,
         spinAudio,

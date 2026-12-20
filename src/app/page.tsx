@@ -5,6 +5,8 @@ import { KitCards } from '@/components/kit-cards';
 import { RollLink } from '@/components/roll-link';
 import { FeaturedVideo } from '@/components/featured-video';
 import { HomeRandomizerArt } from '@/components/home-randomizer-art';
+import { HomeSupport } from '@/components/home-support';
+import { supportConfig } from '@/lib/server/support';
 import { DEFAULT_FEATURED_VIDEO, resolveFeaturedVideoId } from '@/lib/youtube';
 
 export default function HomePage() {
@@ -91,6 +93,7 @@ export default function HomePage() {
           </div>
           <FeaturedVideo />
         </section>
+        <HomeSupport config={supportConfig()} />
       </div>
     </>
   );

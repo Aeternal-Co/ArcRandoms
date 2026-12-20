@@ -1,6 +1,51 @@
 ﻿import { CATALOG, KIT_DEFINITIONS } from '../catalog';
 import type { Database } from './db';
 
+export class AttachmentCatalogMissing extends Error {}
+
+/** Refresh only mounting metadata and attachment rules, preserving operator item edits. */
+export async function seedAttachmentCompatibility(client: Database) {
+  const reviewed = CATALOG.filter(
+    (item) => item.category === 'weapon' || item.category === 'attachment',
+  );
+  const existing = await client.query<{ id: string }>(
+    'SELECT id FROM items WHERE id=ANY($1::text[])',
+    [reviewed.map((item) => item.id)],
+  );
+  if (existing.rows.length !== reviewed.length)
+    throw new AttachmentCatalogMissing(
+      'Run db:seed to initialize the catalog before refreshing attachment compatibility.',
+    );
+  let rules = 0;
+  for (const item of reviewed) {
+    const metadata =
+      item.category === 'weapon'
+        ? { attachmentSlots: item.attachmentSlots ?? [] }
+        : { attachmentSlot: item.attachmentSlot, compatibleWeapons: item.compatibleWeapons ?? [] };
+    await client.query('UPDATE items SET data=data || $2::jsonb WHERE id=$1', [
+      item.id,
+      JSON.stringify(metadata),
+    ]);
+    if (item.category !== 'attachment') continue;
+    await client.query(
+      "DELETE FROM compatibility_rules WHERE item_id=$1 AND rule_type='attachment'",
+      [item.id],
+    );
+    for (const weaponId of item.compatibleWeapons ?? []) {
+      await client.query(
+        'INSERT INTO compatibility_rules (item_id,compatible_item_id,rule_type,data) VALUES ($1,$2,$3,$4::jsonb)',
+        [item.id, weaponId, 'attachment', JSON.stringify({ slot: item.attachmentSlot })],
+      );
+      rules++;
+    }
+  }
+  return {
+    weapons: reviewed.filter((item) => item.category === 'weapon').length,
+    attachments: reviewed.filter((item) => item.category === 'attachment').length,
+    rules,
+  };
+}
+
 export async function seedDatabase(client: Database) {
   for (const item of CATALOG) {
     await client.query(

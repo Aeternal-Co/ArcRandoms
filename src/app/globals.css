@@ -5054,3 +5054,153 @@ input[type='checkbox'] {
     font-size: 0.75rem;
   }
 }
+
+/* Spin overrides affect only the requested wheels; other reduced-motion preferences remain intact. */
+.spin-settings {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px 16px;
+  margin: 0 0 22px;
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+.spin-settings label {
+  color: var(--text);
+  font-weight: 600;
+}
+.spin-settings select {
+  width: auto;
+  max-width: 100%;
+  padding: 8px 10px;
+}
+.spin-settings > span {
+  max-width: 620px;
+  line-height: 1.6;
+}
+@media (prefers-reduced-motion: reduce) {
+  html[data-spin-motion='full'] .case-strip {
+    animation: case-spin var(--case-duration) cubic-bezier(0.12, 0.65, 0.15, 1) both !important;
+    animation-delay: var(--case-delay, 0ms) !important;
+  }
+}
+.home-support-section,
+.home-contact-section {
+  display: grid;
+  grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+  gap: 48px;
+  padding: 38px;
+  margin: 36px 0;
+  border: 1px solid #46503e;
+  background: linear-gradient(120deg, #252d20, #171e18);
+  scroll-margin-top: 100px;
+}
+.home-contact-section {
+  background: #171e18;
+  margin-bottom: 48px;
+}
+.support-copy {
+  min-width: 0;
+  align-self: center;
+}
+.support-copy h2 {
+  font-size: clamp(1.65rem, 2.5vw, 2.1rem);
+  margin: 12px 0 14px;
+  line-height: 1.15;
+}
+.support-copy p {
+  max-width: 520px;
+  color: var(--muted);
+  font-size: 0.9rem;
+  line-height: 1.8;
+  margin: 0;
+}
+.section-symbol {
+  color: var(--green);
+}
+.tip-form,
+.contact-actions {
+  min-width: 0;
+  align-self: center;
+}
+.tip-form > label {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  font-size: 0.85rem;
+  margin-bottom: 10px;
+}
+.tip-form > label span {
+  color: var(--muted);
+  font-size: 0.75rem;
+}
+.tip-amount {
+  display: flex;
+  align-items: center;
+  border: 1px solid #65734f;
+  background: #101610;
+  margin-bottom: 8px;
+}
+.tip-amount > span {
+  padding-left: 16px;
+  color: #aabd8e;
+  font-size: 1.5rem;
+}
+.tip-amount input {
+  min-width: 0;
+  width: 100%;
+  border: 0;
+  background: transparent;
+  font-size: 1.5rem;
+  padding: 12px;
+  color: var(--text);
+}
+.tip-form .button {
+  width: 100%;
+  margin-top: 12px;
+}
+.tip-form .field-help {
+  font-size: 0.75rem;
+  line-height: 1.6;
+  margin: 8px 0;
+}
+.contact-actions > p {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  color: var(--muted);
+  font-size: 0.85rem;
+  line-height: 1.6;
+  margin: 0 0 14px;
+}
+.contact-actions > p svg {
+  flex-shrink: 0;
+  color: var(--green);
+}
+.contact-email {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  color: #c9d9b1;
+  overflow-wrap: anywhere;
+  font-size: 1rem;
+  padding: 18px 0;
+}
+.contact-email svg {
+  flex-shrink: 0;
+}
+.contact-challenge {
+  min-height: 65px;
+  width: 100%;
+}
+@media (max-width: 760px) {
+  .home-support-section,
+  .home-contact-section {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 26px;
+    padding: 26px 22px;
+  }
+  .spin-settings > span {
+    flex-basis: 100%;
+  }
+}

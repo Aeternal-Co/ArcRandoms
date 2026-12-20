@@ -1,7 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import { PGlite } from '@electric-sql/pglite';
 import { readFile } from 'node:fs/promises';
-import { seedDatabase, seedKitDefinitions } from '../src/lib/server/seed';
+import {
+  seedDatabase,
+  seedKitDefinitions,
+  seedAttachmentCompatibility,
+} from '../src/lib/server/seed';
 import type { Database } from '../src/lib/server/db';
 import { CATALOG, KIT_DEFINITIONS } from '../src/lib/catalog';
 import { restoreKitDefinitions, type CachedPoolRow } from '../src/lib/server/catalog';
@@ -110,6 +114,49 @@ describe('migration and local seed', () => {
         (await db.query<CachedPoolRow>('SELECT * FROM kit_pools ORDER BY pool_index')).rows,
       );
       expect(refreshed.needsReseed).toBe(false);
+      await db.query(
+        "UPDATE items SET data=jsonb_set(data,'{attachmentSlots}','[\"stock\",\"muzzle\"]'::jsonb) WHERE id='tempest'",
+      );
+      const pricesBefore = (
+        await db.query(
+          "SELECT id,data->'value' AS value,cached_at,source_updated_at FROM items ORDER BY id",
+        )
+      ).rows;
+      const kitsBefore = (await db.query('SELECT * FROM kit_definitions ORDER BY id')).rows;
+      await db.exec('BEGIN');
+      const mounting = await seedAttachmentCompatibility(db as unknown as Database);
+      await seedAttachmentCompatibility(db as unknown as Database);
+      await db.exec('COMMIT');
+      expect(mounting.weapons).toBe(26);
+      expect(mounting.attachments).toBe(38);
+      expect(
+        (await db.query("SELECT data->'attachmentSlots' AS slots FROM items WHERE id='tempest'"))
+          .rows[0],
+      ).toEqual({ slots: ['muzzle', 'underbarrel', 'magazine'] });
+      expect(
+        (
+          await db.query(
+            "SELECT * FROM compatibility_rules WHERE compatible_item_id='tempest' AND data->>'slot'='stock'",
+          )
+        ).rows,
+      ).toHaveLength(0);
+      expect(
+        (
+          await db.query(
+            "SELECT * FROM compatibility_rules WHERE compatible_item_id='venator' AND data->>'slot'='muzzle'",
+          )
+        ).rows,
+      ).toHaveLength(0);
+      expect(
+        (
+          await db.query(
+            "SELECT id,data->'value' AS value,cached_at,source_updated_at FROM items ORDER BY id",
+          )
+        ).rows,
+      ).toEqual(pricesBefore);
+      expect((await db.query('SELECT * FROM kit_definitions ORDER BY id')).rows).toEqual(
+        kitsBefore,
+      );
       expect(
         refreshed.kits.pink.pools.find((pool) => pool.category === 'utility')?.itemWeights,
       ).toEqual(

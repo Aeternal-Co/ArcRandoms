@@ -1,6 +1,6 @@
 import type { Item } from './types';
 
-/** Weapon-side slots checked against the individual wiki infoboxes, 2026-12-19.
+/** Weapon-side slots checked against the individual wiki infoboxes, 2026-12-20.
  * Keep these independent of mod-side lists, which can contain obsolete fits.
  * Sources and review limits: docs/ATTACHMENTS.md.
  */

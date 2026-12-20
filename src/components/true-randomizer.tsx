@@ -9,6 +9,7 @@ import type { Loadout } from '@/lib/types';
 import { useApp } from './app-provider';
 import { Equipment } from './equipment';
 import { KitReveal } from './kit-reveal';
+import { SpinSettings } from './spin-settings';
 
 const contents = [
   '1–2 weapons from all supported weapon rarities',
@@ -25,7 +26,7 @@ const contents = [
 ];
 
 export function TrueRandomizer() {
-  const { items, catalogLoading, unlockAudio } = useApp();
+  const { items, catalogLoading, unlockAudio, skipSpins } = useApp();
   const [result, setResult] = useState<Loadout | null>(null);
   const [revealing, setRevealing] = useState(false);
   const [error, setError] = useState('');
@@ -44,12 +45,12 @@ export function TrueRandomizer() {
         if (userInitiated) unlockAudio();
         setResult(generated);
         setRollCount((count) => count + 1);
-        setRevealing(!window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+        setRevealing(!skipSpins);
       } catch (err) {
         setError(err instanceof Error ? err.message : 'Unable to generate a complete loadout.');
       }
     },
-    [items, unlockAudio],
+    [items, unlockAudio, skipSpins],
   );
   const autoRoll = useCallback(() => roll(false), [roll]);
   useAutoRoll('/true-randomizer', autoRoll);
@@ -83,6 +84,7 @@ export function TrueRandomizer() {
           <p>All weapon rarities, random levels and attachments, and complete combat supplies.</p>
         </div>
       </div>
+      <SpinSettings />
       <div className="roll-layout">
         <div className="roll-main">
           {revealing && result ? (

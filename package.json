@@ -15,6 +15,7 @@
     "db:migrate": "tsx scripts/migrate.ts",
     "db:seed": "tsx scripts/seed.ts",
     "db:seed:kits": "tsx scripts/seed-kits.ts",
+    "db:seed:attachments": "tsx scripts/seed-attachments.ts",
     "catalog:sync": "tsx scripts/sync-catalog.ts"
   },
   "dependencies": {
