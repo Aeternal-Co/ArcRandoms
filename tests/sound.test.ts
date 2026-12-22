@@ -27,7 +27,7 @@ describe('sound and discovery timing', () => {
       audio.unlock();
       audio.spin(6)();
       audio.landed('pink');
-      audio.reveal(['pink'], false)();
+      audio.reveal(['pink'])();
       audio.setMuted(true);
       audio.stop();
       audio.dispose();

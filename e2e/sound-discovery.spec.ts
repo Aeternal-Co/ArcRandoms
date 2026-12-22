@@ -10,6 +10,7 @@ async function observeAudio(page: Page) {
       master: null as GainNode | null,
       analyser: null as AnalyserNode | null,
       peak: 0,
+      oscillators: 0,
     };
     Object.defineProperty(window, '__arcAudioTest', { value: state });
     window.AudioContext = class extends NativeAudio {
@@ -42,6 +43,7 @@ async function observeAudio(page: Page) {
         return gain;
       }
       createOscillator() {
+        state.oscillators++;
         const source = super.createOscillator();
         const stop = source.stop.bind(source);
         source.stop = (when?: number) => {
@@ -102,24 +104,44 @@ test('sound starts enabled after a roll gesture, mute is immediate and remembere
   expect(await page.evaluate(() => Reflect.get(window, '__arcAudioTest').contexts)).toBe(0);
 });
 
-test('discovery audio plays for the final result while reduced motion disables scanning lines', async ({
+test('completion scans and item chimes survive desktop reduced motion and suspended audio', async ({
   page,
 }) => {
   await observeAudio(page);
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/');
   await page.locator('.kit-grid:visible').getByRole('link', { name: 'Roll an epic kit' }).click();
+  await expect(page.locator('.parallel-wheel')).toHaveCount(8);
+  await page.evaluate(async () => {
+    const audio = Reflect.get(window, '__arcAudioTest');
+    await audio.context.suspend();
+    audio.peak = 0;
+    audio.oscillators = 0;
+  });
+  await page.getByRole('button', { name: 'Skip reveal' }).click();
   const result = page.getByRole('region', { name: 'Loadout equipment', exact: true });
   await expect(result).toBeVisible();
   await expect(page.getByRole('region', { name: 'Kit reveal', exact: true })).toHaveCount(0);
   await expect
     .poll(() => page.evaluate(() => Reflect.get(window, '__arcAudioTest').peak))
     .toBeGreaterThan(0.0005);
-  const item = result.locator('.inventory-item[data-discovery=true]').first();
-  expect(await item.evaluate((element) => getComputedStyle(element, '::after').display)).toBe(
-    'none',
+  expect(await page.evaluate(() => Reflect.get(window, '__arcAudioTest').context.state)).toBe(
+    'running',
   );
-  expect(await item.evaluate((element) => getComputedStyle(element).animationName)).toBe('none');
+  expect(
+    await page.evaluate(() => Reflect.get(window, '__arcAudioTest').oscillators),
+  ).toBeGreaterThan(4);
+  const item = result.locator('.inventory-item[data-discovery=true]').first();
+  const animation = await item.evaluate((element) => ({
+    display: getComputedStyle(element, '::after').display,
+    name: getComputedStyle(element, '::after').animationName,
+    duration: getComputedStyle(element, '::after').animationDuration,
+  }));
+  expect(animation).toEqual({ display: 'block', name: 'discovery-sweep', duration: '0.52s' });
+  const top = await result.evaluate((element) => getComputedStyle(element, '::after').top);
+  await expect
+    .poll(() => result.evaluate((element) => getComputedStyle(element, '::after').top))
+    .not.toBe(top);
 });
 
 test('missing audio support does not prevent guest rolls', async ({ page }) => {

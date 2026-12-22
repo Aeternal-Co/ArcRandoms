@@ -94,6 +94,9 @@ export class LoadoutAudio {
       return noop;
     const group = new Set<Voice>();
     try {
+      // An existing context can be suspended after a tab/device interruption.
+      // This may still require a new user gesture; never create a context here.
+      if (this.context.state !== 'running') void this.context.resume().catch(noop);
       plan(this.context.currentTime + 0.012, group);
     } catch {
       this.cancel(group);
@@ -202,23 +205,18 @@ export class LoadoutAudio {
     });
   }
 
-  reveal(rarities: Rarity[], reducedMotion: boolean): () => void {
+  reveal(rarities: Rarity[]): () => void {
     return this.schedule((time, group) => {
       this.hiss(time, 0.32, 0.075, 500, group, 2800);
       this.tone(time, 0.4, 146.83, 0.12, group, 'triangle', 73.42);
-      if (!reducedMotion) {
-        rarities.slice(0, 16).forEach((rarity, index) => {
-          const at = time + (discoveryDelay(index) + DISCOVERY_SCAN_MS * 0.55) / 1000;
-          this.hiss(at, 0.055, 0.045, 2300, group, 800);
-          this.tone(at, 0.17, pitches[rarity], 0.045, group);
-          this.tone(at + 0.025, 0.15, pitches[rarity] * 2, 0.018, group);
-        });
-      }
+      rarities.slice(0, 16).forEach((rarity, index) => {
+        const at = time + (discoveryDelay(index) + DISCOVERY_SCAN_MS * 0.55) / 1000;
+        this.hiss(at, 0.055, 0.045, 2300, group, 800);
+        this.tone(at, 0.17, pitches[rarity], 0.045, group);
+        this.tone(at + 0.025, 0.15, pitches[rarity] * 2, 0.018, group);
+      });
       const end =
-        time +
-        (reducedMotion
-          ? 0.08
-          : (discoveryDelay(Math.min(rarities.length - 1, 15)) + DISCOVERY_SCAN_MS) / 1000);
+        time + (discoveryDelay(Math.min(rarities.length - 1, 15)) + DISCOVERY_SCAN_MS) / 1000;
       this.tone(end, 0.3, 587.33, 0.07, group);
       this.tone(end + 0.07, 0.36, 880, 0.05, group);
       this.tone(end + 0.12, 0.42, 1174.66, 0.035, group);

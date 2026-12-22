@@ -156,16 +156,10 @@ export function Equipment({ loadout, scanning = false }: { loadout: Loadout; sca
   }
   useEffect(() => {
     if (!scanning) return;
-    const media = window.matchMedia('(prefers-reduced-motion: reduce)');
-    const stop = discoveryAudio(
-      [...equippedItems.map((slot) => slot.item.rarity), ...stacks.map((slot) => slot.item.rarity)],
-      media.matches,
-    );
-    media.addEventListener('change', stop);
-    return () => {
-      stop();
-      media.removeEventListener('change', stop);
-    };
+    return discoveryAudio([
+      ...equippedItems.map((slot) => slot.item.rarity),
+      ...stacks.map((slot) => slot.item.rarity),
+    ]);
   }, [loadout, scanning, discoveryAudio]);
   return (
     <section className={`equipment ${scanning ? 'scanning' : ''}`} aria-label="Loadout equipment">

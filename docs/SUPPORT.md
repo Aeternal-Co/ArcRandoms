@@ -39,6 +39,14 @@ The widget loads after Reveal email is clicked. Its token is sent to the server,
 
 The previous code skipped the entire reveal when `prefers-reduced-motion: reduce` matched. CSS independently removed the wheel animation. Desktop operating systems and browsers can report this preference even when a phone does not. There is no desktop-specific generation branch in the app.
 
-Every rolling page now always plays the wheel animation, regardless of the system reduced-motion preference or any old stored spin setting. The spin settings control has been removed. Other scanning/motion accessibility rules still follow the system. The manual Skip reveal button remains available for an individual roll.
+Every rolling page now always plays the wheel animation, regardless of the system reduced-motion preference or any old stored spin setting. The spin settings control has been removed. Completed-loadout scanning effects also always play. Other page transitions still follow the system. The manual Skip reveal button remains available for an individual roll.
 
 Spins preserve the five-second duration and half-second stagger. Tests emulate desktop reduced motion, including a previously saved skip preference, and verify actual CSS duration and changing transforms. This confirms one cause; it does not establish the settings or extensions on every reporting user's computer.
+
+## Completion scan and sound on desktop
+
+A December 21 desktop reproduction found that remaining reduced-motion CSS hid the completed-loadout overlays (`display: none`) and shortened animation duration to 0.001ms, even though wheel animations had already been fixed. JavaScript independently removed individual item chimes under that preference. The completion sequence now keeps its 1.1-second manifest sweep, 520ms staggered item sweeps and full chimes under either system setting. Motion preference changes no longer cancel scheduled completion sounds.
+
+Direct rolling-page visits and refreshes intentionally do not create an AudioContext before a user gesture. That leaves their automatic completion silent. An existing context can also become suspended. Playback now attempts to resume existing contexts. Sound begins after a roll or sound-toggle gesture and respects the saved mute choice. Completion effects play automatically; there is no replay control. Hidden tabs stop sound as before.
+
+Browser autoplay restrictions, a muted browser tab, output-device settings and unsupported Web Audio remain outside the site's control. The app cannot promise sound before activation or override browser/OS mute. These are reproduced app causes and tested recovery paths, rather than evidence about every reporting user's device. See [Chrome's Web Audio autoplay requirements](https://developer.chrome.com/blog/autoplay#web_audio) and [MDN's system reduced-motion mapping](https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/At-rules/@media/prefers-reduced-motion).

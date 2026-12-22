@@ -30,7 +30,7 @@ type AppContextType = {
   unlockAudio: () => void;
   spinAudio: (count: number) => () => void;
   landedAudio: (rarity?: Rarity) => void;
-  discoveryAudio: (rarities: Rarity[], reducedMotion: boolean) => () => void;
+  discoveryAudio: (rarities: Rarity[]) => () => void;
 };
 const AppContext = createContext<AppContextType | null>(null);
 export function AppProvider({ children }: { children: React.ReactNode }) {
@@ -71,8 +71,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   );
   const landedAudio = useCallback((rarity?: Rarity) => audio.current?.landed(rarity), []);
   const discoveryAudio = useCallback(
-    (rarities: Rarity[], reduced: boolean) =>
-      audio.current?.reveal(rarities, reduced) ?? (() => {}),
+    (rarities: Rarity[]) => audio.current?.reveal(rarities) ?? (() => {}),
     [],
   );
   useEffect(() => {
